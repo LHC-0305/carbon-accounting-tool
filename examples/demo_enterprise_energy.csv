@@ -1,0 +1,8 @@
+﻿energy_key,amount,notes
+raw_coal,1800.0,演示数据：燃煤锅炉年耗原煤(吨)
+natural_gas,120.0,演示数据：工艺加热年耗天然气(万m³)
+diesel,65.0,演示数据：场内叉车及备用发电柴油(吨)
+gasoline,18.0,演示数据：公务及运输汽油(吨)
+electricity,14500.0,演示数据：年外购电网电量(MWh)
+green_electricity,1500.0,演示数据：年绿电直购/绿证电量(MWh)
+purchased_heat,12000.0,演示数据：年外购工业蒸汽热力(GJ)

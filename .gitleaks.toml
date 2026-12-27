@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = 'Emission factor dictionary key identifiers (prov_*_2022), not credentials'
+paths = [ 'src/multi_site\.py' ]
+rules = [ 'generic-api-key' ]
+regexTarget = 'line'
+regexes = [ '''"grid_factor_key":\s*"prov_[a-z]+_\d{4}"''' ]
