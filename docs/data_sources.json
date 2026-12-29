@@ -2,7 +2,7 @@
   "slug": "carbon-accounting-tool",
   "project_version": "0.1",
   "verified_on": "2026-12-29",
-  "demo_data_notice": "内置因子库为公开政策/公告因子；基准企业能耗 examples/demo_enterprise_energy.csv 为 100% 合成演示数据（非真实企业披露），基准碳价 95 元/tCO₂ 为演示参数（非市场时点报价）。",
+  "demo_data_notice": "内置电力与热力排放因子来自公开政策/公告；7 类化石燃料默认因子未逐项命中 2011 清单指南原表同组值，已如实标为演示参数（仅在默认演示 Scope 1 核算中作为内置演示缺省值调用，已移出已核官方基准因子宣传）；基准企业能耗 examples/demo_enterprise_energy.csv 为 100% 合成演示数据（非真实企业披露），基准碳价 95 元/tCO₂ 为演示参数（非市场时点报价）。",
   "sources": [
     {
       "id": "grid_national_2023",
