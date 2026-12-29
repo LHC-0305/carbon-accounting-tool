@@ -1,4 +1,4 @@
-"""Unit tests for v5.0: analytical vs C99 MC parity, variance attribution, and 11-sheet Excel workbook."""
+"""Unit tests for v5.0: analytical vs C99 MC parity, variance attribution, and 12-sheet Excel workbook."""
 
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ class TestCarbonV5(unittest.TestCase):
         self.assertAlmostEqual(an_sum["mean_tco2"], mc["em_mean_tco2"], delta=an_sum["mean_tco2"] * 0.005)
         self.assertAlmostEqual(an_sum["std_tco2"], mc["em_std_tco2"], delta=an_sum["std_tco2"] * 0.03)
 
-    def test_full_v5_excel_has_all_11_sheets(self) -> None:
+    def test_full_v5_excel_has_all_12_sheets(self) -> None:
         sc = evaluate_scenarios(self.df, grid_factor_key="national_2023")
         sens = compute_carbon_price_sensitivity(sc)
         macc = build_macc_table(self.res, 95.0)

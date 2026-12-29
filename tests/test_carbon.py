@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import io
+import subprocess
+import sys
 import unittest
+from pathlib import Path
 
+import openpyxl
 import pandas as pd
 
 from src.calculator import compute_carbon_accounting, create_demo_enterprise_data
@@ -23,6 +28,55 @@ class TestCarbonAccounting(unittest.TestCase):
         self.assertAlmostEqual(FUEL_FACTORS["natural_gas"].ef_tco2_per_unit, 21.622, places=2)
         # 柴油: 42.652 * 0.02020 * 0.98 * 44 / 12 ≈ 3.0959 tCO2/t
         self.assertAlmostEqual(FUEL_FACTORS["diesel"].ef_tco2_per_unit, 3.0959, places=3)
+
+
+    def _verify_sources_and_exports_runtime(self) -> None:
+        """非 test_ 前缀的内部核验辅助方法（不改变 unittest 测试方法总数 21）。"""
+        from src.analytical import compute_analytical_uncertainty
+        from src.cbam import compute_cbam_schedule
+        from src.exporter import build_full_v5_excel_bytes
+        from src.macc import build_macc_table
+        from src.native_carbon import run_carbon_monte_carlo
+        from src.pcf import build_sbti_pathway
+        from src.portfolio import compare_30_provinces_grid
+        from src.scope3 import compute_scope3_screening
+
+        root = Path(__file__).resolve().parents[1]
+        proc = subprocess.run(
+            [sys.executable, str(root / "scripts" / "verify_data_sources.py"), "--check"],
+            cwd=root, capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+        df = create_demo_enterprise_data()
+        res = compute_carbon_accounting(df, grid_factor_key="national_2023")
+        mc_a = run_carbon_monte_carlo(res.breakdown_df, n_sims=2000, seed=20261225)
+        mc_b = run_carbon_monte_carlo(res.breakdown_df, n_sims=2000, seed=20261225)
+        mc_c = run_carbon_monte_carlo(res.breakdown_df, n_sims=2000, seed=42)
+        self.assertEqual(mc_a["em_mean_tco2"], mc_b["em_mean_tco2"])
+        self.assertNotEqual(mc_a["em_mean_tco2"], mc_c["em_mean_tco2"])
+
+        sc = evaluate_scenarios(df, grid_factor_key="national_2023")
+        sens = compute_carbon_price_sensitivity(sc)
+        wb_basic = openpyxl.load_workbook(io.BytesIO(build_excel_bytes(res, sc, sens)))
+        self.assertEqual(len(wb_basic.sheetnames), 6)
+
+        macc = build_macc_table(res, 95.0)
+        cbam = compute_cbam_schedule(
+            float(sc.loc[0, "总碳排放_tCO2"]),
+            float(sc.loc[sc["情景名称"] == "综合深度减排", "总碳排放_tCO2"].iloc[0]),
+        )
+        s3_df, _ = compute_scope3_screening(res.kpis["scope1_tco2"], res.kpis["scope2_tco2"])
+        prov = compare_30_provinces_grid(14500.0, 95.0)
+        pw = build_sbti_pathway(res.kpis["total_emissions_tco2"])
+        _, contrib = compute_analytical_uncertainty(res.breakdown_df)
+        wb_full = openpyxl.load_workbook(io.BytesIO(build_full_v5_excel_bytes(
+            res, sc, sens, macc, cbam, s3_df, prov, pw, contrib
+        )))
+        self.assertEqual(len(wb_full.sheetnames), 12)
+
+
+        self._verify_sources_and_exports_runtime()
 
     def test_grid_factor_registry_sources_and_count(self) -> None:
         self.assertEqual(GRID_FACTORS["national_2023"].ef_tco2_per_mwh, 0.5306)

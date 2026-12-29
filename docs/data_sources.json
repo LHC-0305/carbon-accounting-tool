@@ -1,0 +1,158 @@
+{
+  "slug": "carbon-accounting-tool",
+  "project_version": "0.1",
+  "verified_on": "2026-12-29",
+  "demo_data_notice": "内置因子库为公开政策/公告因子；基准企业能耗 examples/demo_enterprise_energy.csv 为 100% 合成演示数据（非真实企业披露），基准碳价 95 元/tCO₂ 为演示参数（非市场时点报价）。",
+  "sources": [
+    {
+      "id": "grid_national_2023",
+      "name": "2023 年全国电力平均二氧化碳排放因子",
+      "metric_or_scope": "Scope 2 默认全国电力因子（1 kgCO₂/kWh = 1 tCO₂/MWh）",
+      "value": 0.5306,
+      "unit": "tCO₂/MWh（= kgCO₂/kWh）",
+      "source_org": "生态环境部、国家统计局",
+      "url": "http://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202512/W020251231726284332528.pdf",
+      "version_or_date": "2023 年因子（2025-12-31 公告附件 PDF）",
+      "license": "政府公开排放因子公告",
+      "download_method": "下载官方公告附件 PDF 核对表1，界面选 national_2023",
+      "verification_status": "已复核",
+      "used_in_model": true,
+      "evidence_note": "直接读取官方 PDF 表1全国=0.5306（同附件表4不含市场化非化石为0.6096、表5化石电力为0.8273）。注：该附件已发布2023区域（如华北0.6361）及省级因子，本工具区域/省默认仍沿用明确标 2022 年份的公告值，不混称年份。",
+      "model_values": {
+        "grid_keys": {
+          "national_2023": 0.5306
+        }
+      }
+    },
+    {
+      "id": "grid_2022_national_regions",
+      "name": "2022 年全国及七大区域电力平均二氧化碳排放因子",
+      "metric_or_scope": "代码内置全国(2022)与华北/东北/华东/华中/西北/南方/西南(2022)因子",
+      "value": "0.5366；华北0.6776 等7区",
+      "unit": "tCO₂/MWh",
+      "source_org": "生态环境部、国家统计局",
+      "url": "https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202412/t20241226_1099413.html",
+      "version_or_date": "2022 年因子（2024-12-26 公告发布）",
+      "license": "政府公开排放因子公告",
+      "download_method": "打开公告 HTML 内嵌表核对或选 national_2022 / region_*_2022",
+      "verification_status": "已复核",
+      "used_in_model": true,
+      "evidence_note": "直接打开简体公告页核对表1全国0.5366、表2华北0.6776、东北0.5564、华东0.5617、华中0.5395、西北0.5857、南方0.3869、西南0.2268，与 src/factors.py 逐字一致。",
+      "model_values": {
+        "grid_keys": {
+          "national_2022": 0.5366,
+          "region_huabei_2022": 0.6776,
+          "region_dongbei_2022": 0.5564,
+          "region_huadong_2022": 0.5617,
+          "region_huazhong_2022": 0.5395,
+          "region_xibei_2022": 0.5857,
+          "region_nanfang_2022": 0.3869,
+          "region_xinan_2022": 0.2268
+        }
+      }
+    },
+    {
+      "id": "heat_0_11_official",
+      "name": "外购热力默认排放因子",
+      "metric_or_scope": "Scope 2 外购蒸汽/热水默认因子",
+      "value": 0.11,
+      "unit": "tCO₂/GJ",
+      "source_org": "生态环境部《企业温室气体排放核算与报告填报说明》",
+      "url": "https://www.mee.gov.cn/xxgk2018/xxgk/xxgk06/202310/W020231018422353335935.pdf",
+      "version_or_date": "2023-10 公开填报说明（延续指南缺省口径；代码注册年份2015）",
+      "license": "政府公开核算填报规范",
+      "download_method": "查阅官方 PDF 7.4.2.3 节或界面自定义热力因子",
+      "verification_status": "已复核",
+      "used_in_model": true,
+      "evidence_note": "直接打开生态环境部官方 PDF 核对 7.4.2.3 原文：热力排放因子取 0.11 tCO2/GJ；热力排放量 = 购入热量(GJ) − 输出热量(GJ) 后乘因子。与 src/factors.py 中 HEAT_FACTOR_DEFAULT 一致。",
+      "model_values": {
+        "heat_ef": 0.11
+      }
+    },
+    {
+      "id": "ipcc_2006_vol2_method",
+      "name": "IPCC 2006 国家温室气体清单指南 第二卷 能源方法论",
+      "metric_or_scope": "化石燃料燃烧碳排放核算方法论（NCV × 单位热值含碳量 × 氧化率 × 44/12）",
+      "value": null,
+      "unit": "",
+      "source_org": "IPCC Task Force on National Greenhouse Gas Inventories",
+      "url": "https://www.ipcc-nggip.iges.or.jp/public/2006gl/vol2.html",
+      "version_or_date": "2006 IPCC Guidelines Vol.2 Energy（含 Ch.2 Stationary Combustion）",
+      "license": "IPCC 官方公开出版物（引用须署名）",
+      "download_method": "从官方目录页下载第2章固定源燃烧 PDF",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "已打开 IPCC 官方目录页核实 Vol.2 Energy 及第2章 Stationary Combustion PDF 链接，用于确认燃料排放计算方法论。"
+    },
+    {
+      "id": "fuel_default_params",
+      "name": "7 类化石燃料默认缺省参数表（原煤 NCV/含碳量/氧化率等）",
+      "metric_or_scope": "原煤 NCV 20.908 GJ/t、单位热值含碳量 0.02637 tC/GJ、碳氧化率 0.94（折标系数0.7143）",
+      "value": 1.9003,
+      "unit": "tCO₂/t（原煤折算示例）",
+      "source_org": "仓内 factors.py 引用 2011 省级清单指南 / IPCC 2006 缺省值 / GB/T 2589",
+      "url": "https://github.com/LHC-0305/carbon-accounting-tool",
+      "version_or_date": "代码标注 2011 指南参数年份",
+      "license": "MIT License 代码；因子参数须核对对应行业指南适用性",
+      "download_method": "在 src/factors.py 查看或界面覆盖活动参数",
+      "verification_status": "演示参数",
+      "used_in_model": true,
+      "evidence_note": "上述具体 NCV/含碳量/氧化率属行业指南惯用缺省参数（作为本模型默认演示配置使用），本次已复核 IPCC 方法论页，但 2011《省级温室气体清单编制指南》官方 PDF 原页未在本次单独打开逐格核对；用于正式报告时请替换为企业实测或适用行业指南值。",
+      "model_values": {
+        "raw_coal_ncv": 20.908,
+        "raw_coal_cc": 0.02637,
+        "raw_coal_ox": 0.94
+      }
+    },
+    {
+      "id": "carbon_price_demo",
+      "name": "模型基准碳价演示参数",
+      "metric_or_scope": "碳履约成本与减排收益测算的基准碳价（非市场实时行情）",
+      "value": 95,
+      "unit": "元/tCO₂",
+      "source_org": "本模型人为设定的演示假设",
+      "url": "https://github.com/LHC-0305/carbon-accounting-tool",
+      "version_or_date": "v0.1 默认参数",
+      "license": "MIT License（演示假设，非市场报价）",
+      "download_method": "界面滑块或 --carbon-price 参数调整",
+      "verification_status": "演示参数",
+      "used_in_model": true,
+      "evidence_note": "代码默认 price_mean / --carbon-price 为 95.0 元/tCO2 演示值，所有碳成本、MACC、CBAM 情景结果均随此假设变动。外部真实时点碳价见下方 CEA 参考项。"
+    },
+    {
+      "id": "cea_spot_2026_12_28",
+      "name": "全国碳市场 CEA 综合价格时点行情（外部参考）",
+      "metric_or_scope": "上海环交所全国碳排放权交易综合价格收盘价（仅外部参考，不进基准模型）",
+      "value": 91.29,
+      "unit": "元/吨（收盘）",
+      "source_org": "上海环境能源交易所",
+      "url": "https://www.cneeex.com/zhhq/quotshown.html",
+      "version_or_date": "2026-12-28 15:00 时点收盘（开盘90.00、最高91.70、最低89.99、涨跌+0.92）",
+      "license": "交易所公开行情展示（转载引用须注明来源与时点，禁止冒称实时行情）",
+      "download_method": "打开上海环交所官方行情页查看最新时点",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "直接打开官方行情页核对 2026-12-28 15:00 收盘 91.29 元/吨（涨幅1.02%）。碳价随交易日实时变动，本表记录固定时点快照；模型默认仍用 95 元/tCO2 演示参数。",
+      "is_point_in_time": true
+    },
+    {
+      "id": "mc_seed_default",
+      "name": "蒙特卡洛不确定性模拟默认随机种子",
+      "metric_or_scope": "run_carbon_monte_carlo 默认随机种子与碳价均值参数，保证同输入可复现",
+      "value": 20261225,
+      "unit": "整数随机种子",
+      "source_org": "本模型默认配置（src/native_carbon.py）",
+      "url": "https://github.com/LHC-0305/carbon-accounting-tool",
+      "version_or_date": "v0.1 默认参数",
+      "license": "MIT License",
+      "download_method": "调用 run_carbon_monte_carlo(..., seed=20261225) 复算",
+      "verification_status": "演示参数",
+      "used_in_model": true,
+      "evidence_note": "默认种子固定为 20261225；相同输入与种子两次运行输出完全一致（作为模型默认参数演示配置），改种子或样本量 n_sims 后统计值仅产生正常抽样波动。",
+      "model_values": {
+        "seed": 20261225,
+        "price_mean": 95.0
+      }
+    }
+  ]
+}
