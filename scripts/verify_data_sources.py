@@ -197,6 +197,30 @@ def repo_extra_checks(data: dict) -> None:
     )
     assert by_id["cea_spot_2026_12_28"]["used_in_model"] is False
 
+    # BEGIN extra handcheck hook
+    import sys as _sys
+
+    if str(ROOT) not in _sys.path:
+        _sys.path.insert(0, str(ROOT))
+    _sys.path.insert(0, str(ROOT))
+    from src.factors import FUEL_FACTORS as _FF
+
+    _f = _FF["raw_coal"]
+    _mv = {s["id"]: s for s in data["sources"]}["raw_coal_ef_hand_formula"][
+        "model_values"
+    ]
+    _calc = _mv["ncv"] * _mv["cc"] * _mv["of"] * 44.0 / 12.0
+    assert (
+        abs(_f.ncv_gj_per_unit - _mv["ncv"]) < 1e-12
+        and abs(_f.carbon_content_tc_per_gj - _mv["cc"]) < 1e-12
+        and abs(_f.oxidation_rate - _mv["of"]) < 1e-12
+    )
+    assert (
+        abs(_calc - _f.ef_tco2_per_unit) < 1e-12
+        and abs(_calc - _mv["ef_exact"]) < 1e-12
+    )
+    # END extra handcheck hook
+
 
 def _replace_or_insert_block(readme_text: str, full_block: str, anchor_h2: str) -> str:
     """若 README 已有标记块则原地替换；否则插入指定 H2 小节末尾（幂等）。"""

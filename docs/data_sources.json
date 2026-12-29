@@ -153,6 +153,27 @@
         "seed": 20261225,
         "price_mean": 95.0
       }
+    },
+    {
+      "id": "raw_coal_ef_hand_formula",
+      "name": "原煤燃烧排放因子手算公式对账（NCV×CC×OF×44/12）",
+      "metric_or_scope": "原煤缺省参数 NCV=20.908 GJ/t、碳含量 CC=0.02637 tC/GJ、氧化率 OF=0.94，手算排放因子 = 20.908×0.02637×0.94×44/12 = 1.9002988488 tCO₂/t",
+      "value": 1.9003,
+      "unit": "tCO₂/t（精确 1.9002988488，README/代码四舍五入展示 1.9003）",
+      "source_org": "src/factors.py 的 FUEL_FACTORS['raw_coal']",
+      "url": "https://github.com/LHC-0305/carbon-accounting-tool",
+      "version_or_date": "v0.1（参数版本年标注 2011 行业指南/IPCC 缺省口径）",
+      "license": "MIT License（模型默认演示因子参数）",
+      "download_method": "直接读取 FUEL_FACTORS['raw_coal'].ef_tco2_per_unit 并对乘积复算",
+      "verification_status": "演示参数",
+      "used_in_model": true,
+      "evidence_note": "手算精确值 20.908 × 0.02637 = 0.551446?（逐位乘：20.908*0.02637=0.55134396），再乘 0.94 得 0.5182633224，乘 44/12 得 1.9002988488 tCO₂/t，与代码属性 ef_tco2_per_unit 完全相等（非近似凑数）。提示：默认参数演示用途，正式碳盘查须使用适用行业核算指南或企业实测低位发热量与碳含量。",
+      "model_values": {
+        "ncv": 20.908,
+        "cc": 0.02637,
+        "of": 0.94,
+        "ef_exact": 1.9002988488
+      }
     }
   ]
 }
