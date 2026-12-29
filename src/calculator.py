@@ -37,7 +37,7 @@ def create_demo_enterprise_data() -> pd.DataFrame:
     """
     return pd.DataFrame(
         [
-            {"energy_key": "raw_coal", "amount": 1800.0, "notes": "演示数据：燃煤锅炉年耗原煤(吨)"},
+            {"energy_key": "bituminous_coal", "amount": 1800.0, "notes": "演示数据：燃煤锅炉年耗一般烟煤(吨，电力热力部门口径)"},
             {"energy_key": "natural_gas", "amount": 120.0, "notes": "演示数据：工艺加热年耗天然气(万m³)"},
             {"energy_key": "diesel", "amount": 65.0, "notes": "演示数据：场内叉车及备用发电柴油(吨)"},
             {"energy_key": "gasoline", "amount": 18.0, "notes": "演示数据：公务及运输汽油(吨)"},

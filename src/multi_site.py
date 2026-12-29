@@ -14,7 +14,7 @@ def create_demo_group_facilities() -> List[Dict[str, object]]:
     return [
         {
             "site_name": "华东基地-江苏精密制造",
-            "grid_factor_key": "prov_jiangsu_2022",
+            "grid_factor_key": "prov_jiangsu_2023",
             "equity_share": 1.00,
             "output_value_wan": 42000.0,
             "activities": [
@@ -27,12 +27,12 @@ def create_demo_group_facilities() -> List[Dict[str, object]]:
         },
         {
             "site_name": "华北基地-河北重工锻造",
-            "grid_factor_key": "prov_hebei_2022",
+            "grid_factor_key": "prov_hebei_2023",
             "equity_share": 0.80,
             "output_value_wan": 38000.0,
             "activities": [
                 {"energy_key": "electricity", "amount": 16500.0, "notes": "演示数据"},
-                {"energy_key": "raw_coal", "amount": 2800.0, "notes": "演示数据"},
+                {"energy_key": "bituminous_coal", "amount": 2800.0, "notes": "演示数据"},
                 {"energy_key": "natural_gas", "amount": 60.0, "notes": "演示数据"},
                 {"energy_key": "purchased_heat", "amount": 14000.0, "notes": "演示数据"},
                 {"energy_key": "diesel", "amount": 80.0, "notes": "演示数据"},
@@ -40,7 +40,7 @@ def create_demo_group_facilities() -> List[Dict[str, object]]:
         },
         {
             "site_name": "西南基地-四川水电新材料",
-            "grid_factor_key": "prov_sichuan_2022",
+            "grid_factor_key": "prov_sichuan_2023",
             "equity_share": 1.00,
             "output_value_wan": 26000.0,
             "activities": [
@@ -51,7 +51,7 @@ def create_demo_group_facilities() -> List[Dict[str, object]]:
         },
         {
             "site_name": "华南基地-广东电子装配",
-            "grid_factor_key": "prov_guangdong_2022",
+            "grid_factor_key": "prov_guangdong_2023",
             "equity_share": 1.00,
             "output_value_wan": 52000.0,
             "activities": [

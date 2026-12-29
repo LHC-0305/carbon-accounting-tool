@@ -1,4 +1,4 @@
-"""30-province Scope 2 electricity emission comparison using official MEE 2022 factors."""
+"""30-province Scope 2 electricity emission comparison using official MEE 2023 factors."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ def compare_30_provinces_grid(
     electricity_mwh: float,
     carbon_price_yuan_per_t: float = 95.0,
 ) -> pd.DataFrame:
-    """Rank all 30 official MEE 2022 provincial grid factors for the same electricity demand."""
+    """Rank all 30 official MEE 2023 provincial grid factors for the same electricity demand."""
     rows = []
     for key, gf in GRID_FACTORS.items():
         if gf.level != "省级":
@@ -21,7 +21,7 @@ def compare_30_provinces_grid(
         rows.append(
             {
                 "省份代码": key,
-                "省份": gf.name_zh.replace(" (2022)", ""),
+                "省份": gf.name_zh.split(" (")[0],
                 "电网因子_tCO2_MWh": gf.ef_tco2_per_mwh,
                 "电力碳排_tCO2": round(em, 2),
                 "碳成本_万元": round(cost_wan, 2),

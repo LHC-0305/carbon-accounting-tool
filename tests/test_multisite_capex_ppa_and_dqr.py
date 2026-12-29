@@ -31,9 +31,9 @@ class TestMultiSiteCapexPPAAndDQR(unittest.TestCase):
     def test_green_power_roi_hebei_beats_yunnan(self) -> None:
         df = compute_green_power_roi_matrix(premium_yuan_per_mwh=40.0, ets_price_yuan_per_t=95.0)
         self.assertEqual(len(df), 30)
-        self.assertEqual(df.iloc[0]["省份"], "河北")
+        self.assertEqual(df.iloc[0]["省份"], "天津")
         self.assertEqual(df.iloc[-1]["省份"], "云南")
-        self.assertAlmostEqual(float(df.iloc[0]["隐含减排成本_元tCO2"]), 40.0 / 0.7252, places=2)
+        self.assertAlmostEqual(float(df.iloc[0]["隐含减排成本_元tCO2"]), 40.0 / 0.6796, places=2)
 
     def test_data_quality_rating_bounds(self) -> None:
         res = compute_carbon_accounting(create_demo_enterprise_data(), grid_factor_key="national_2023")

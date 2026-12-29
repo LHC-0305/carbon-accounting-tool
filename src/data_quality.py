@@ -14,7 +14,7 @@ def audit_inventory_data_quality(breakdown_df: pd.DataFrame) -> Tuple[pd.DataFra
         "green_electricity": (1, "一级：绿证/绿电交易交割凭证"),
         "natural_gas": (2, "二级：管道燃气表计量+国家缺省热值"),
         "purchased_heat": (2, "二级：蒸汽流量计+官方默认热力因子"),
-        "raw_coal": (3, "三级：磅单统计未做批次实测低位发热量"),
+        "bituminous_coal": (3, "三级：磅单统计未做批次实测低位发热量"),
         "diesel": (2, "二级：采购发票台账+国家缺省因子"),
         "gasoline": (2, "二级：采购发票台账+国家缺省因子"),
     }

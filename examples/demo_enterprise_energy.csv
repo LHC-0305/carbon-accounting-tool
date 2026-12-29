@@ -1,5 +1,5 @@
 ﻿energy_key,amount,notes
-raw_coal,1800.0,演示数据：燃煤锅炉年耗原煤(吨)
+bituminous_coal,1800.0,演示数据：燃煤锅炉年耗一般烟煤(吨，电力热力部门口径)
 natural_gas,120.0,演示数据：工艺加热年耗天然气(万m³)
 diesel,65.0,演示数据：场内叉车及备用发电柴油(吨)
 gasoline,18.0,演示数据：公务及运输汽油(吨)

@@ -13,7 +13,7 @@ class TestProvinceRankingPCFAndSBTi(unittest.TestCase):
         df = compare_30_provinces_grid(14500.0, carbon_price_yuan_per_t=95.0)
         self.assertEqual(len(df), 30)
         self.assertEqual(df.iloc[0]["省份"], "云南")
-        self.assertEqual(df.iloc[-1]["省份"], "河北")
+        self.assertEqual(df.iloc[-1]["省份"], "天津")
         self.assertGreater(float(df.iloc[0]["较最高省份降幅_pct"]), 80.0)
 
     def test_pcf_reconciliation_and_sbti_pathway(self) -> None:

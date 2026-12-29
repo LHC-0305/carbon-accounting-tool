@@ -125,9 +125,9 @@ def main() -> None:
 
     # 4. Official regional & national grid emission factors (2022/2023)
     region_keys = [
-        "region_huabei_2022", "region_xibei_2022", "region_huadong_2022",
-        "region_dongbei_2022", "region_huazhong_2022", "national_2022",
-        "national_2023", "region_nanfang_2022", "region_xinan_2022",
+        "region_huabei_2023", "region_xibei_2023", "region_huadong_2023",
+        "region_dongbei_2023", "region_huazhong_2023", "national_2023",
+        "national_2023", "region_nanfang_2023", "region_xinan_2023",
     ]
     r_names = [GRID_FACTORS[k].name_zh for k in region_keys]
     r_vals = [GRID_FACTORS[k].ef_tco2_per_mwh for k in region_keys]
@@ -144,7 +144,7 @@ def main() -> None:
         ax.text(v + 0.012, bar.get_y() + bar.get_height() / 2, f"{v:.4f}", va="center", fontsize=9.0, fontproperties=FP)
     ax.set_xlim(0, 0.80)
     ax.set_xlabel("电力平均二氧化碳排放因子 (tCO2/MWh == kgCO2/kWh)", fontproperties=FP, fontsize=10.5)
-    ax.set_title("全国及 7 大区域电网排放因子对比（来源：生态环境部 2022/2023 公告）", fontproperties=FP, fontsize=12.8, fontweight="bold", pad=12)
+    ax.set_title("全国及 7 大区域电网排放因子对比（来源：生态环境部公告 2025 年第 47 号（2023 年因子））", fontproperties=FP, fontsize=12.8, fontweight="bold", pad=12)
     ax.grid(True, axis="x", linestyle="--", alpha=0.45, color="#CBD5E1")
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)

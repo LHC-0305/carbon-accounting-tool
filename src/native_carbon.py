@@ -57,7 +57,7 @@ def _default_uncertainties(breakdown_df: pd.DataFrame) -> tuple[np.ndarray, np.n
         if key in ("electricity", "green_electricity"):
             s_ad[i] = 0.015  # 计量表误差 ~1.5%
             s_ef[i] = 0.040 if key == "electricity" else 0.0
-        elif key == "raw_coal":
+        elif key in ("bituminous_coal", "raw_coal"):
             s_ad[i] = 0.030
             s_ef[i] = 0.060
         elif key == "natural_gas":

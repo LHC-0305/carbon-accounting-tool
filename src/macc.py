@@ -21,7 +21,7 @@ def build_macc_table(
     """Build a sorted Marginal Abatement Cost Curve (MACC) from accounting breakdown."""
     bdf = result.breakdown_df
     elec_em = float(bdf.loc[bdf["能源代码"] == "electricity", "碳排放量_tCO2"].sum())
-    coal_em = float(bdf.loc[bdf["能源代码"] == "raw_coal", "碳排放量_tCO2"].sum())
+    coal_em = float(bdf.loc[bdf["能源代码"] == "bituminous_coal", "碳排放量_tCO2"].sum())
     heat_em = float(bdf.loc[bdf["能源代码"] == "purchased_heat", "碳排放量_tCO2"].sum())
     total_em = float(result.kpis["total_emissions_tco2"])
 

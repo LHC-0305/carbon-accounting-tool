@@ -46,12 +46,12 @@ def _apply_scenario(base_df: pd.DataFrame, spec: ScenarioSpec) -> pd.DataFrame:
     df["amount"] = df["amount"].astype(float) * eff_mult
 
     # Coal to gas on equal-heat (GJ) basis
-    if spec.coal_to_gas_pct > 0 and (df["energy_key"] == "raw_coal").any():
-        coal_idx = df.index[df["energy_key"] == "raw_coal"]
+    if spec.coal_to_gas_pct > 0 and (df["energy_key"] == "bituminous_coal").any():
+        coal_idx = df.index[df["energy_key"] == "bituminous_coal"]
         coal_amt = float(df.loc[coal_idx, "amount"].sum())
         moved_coal = coal_amt * float(spec.coal_to_gas_pct)
         df.loc[coal_idx, "amount"] = df.loc[coal_idx, "amount"] * (1.0 - float(spec.coal_to_gas_pct))
-        heat_gj = moved_coal * FUEL_FACTORS["raw_coal"].ncv_gj_per_unit
+        heat_gj = moved_coal * FUEL_FACTORS["bituminous_coal"].ncv_gj_per_unit
         added_gas = heat_gj / FUEL_FACTORS["natural_gas"].ncv_gj_per_unit
         if (df["energy_key"] == "natural_gas").any():
             df.loc[df["energy_key"] == "natural_gas", "amount"] += added_gas

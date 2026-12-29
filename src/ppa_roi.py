@@ -19,7 +19,7 @@ def compute_green_power_roi_matrix(
         implied_cost = premium_yuan_per_mwh / gf.ef_tco2_per_mwh
         rows.append(
             {
-                "省份": gf.name_zh.replace(" (2022)", ""),
+                "省份": gf.name_zh.split(" (")[0],
                 "电网因子_tCO2_MWh": gf.ef_tco2_per_mwh,
                 "绿电溢价_元MWh": premium_yuan_per_mwh,
                 "隐含减排成本_元tCO2": round(implied_cost, 2),

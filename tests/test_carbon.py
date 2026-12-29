@@ -22,12 +22,15 @@ from src.scenarios import (
 
 class TestCarbonAccounting(unittest.TestCase):
     def test_hand_checkable_fuel_factors(self) -> None:
-        # 原煤: 20.908 * 0.02637 * 0.94 * 44 / 12 ≈ 1.9003 tCO2/t
-        self.assertAlmostEqual(FUEL_FACTORS["raw_coal"].ef_tco2_per_unit, 1.9003, places=3)
-        # 天然气: 389.31 * 0.01530 * 0.99 * 44 / 12 ≈ 21.622 tCO2/万m³
-        self.assertAlmostEqual(FUEL_FACTORS["natural_gas"].ef_tco2_per_unit, 21.622, places=2)
+        # 2025版指南燃料基准：一般烟煤(电力热力) 19.570*0.0267*0.99*44/12 ≈ 1.8967；天然气氧化率100%
+        self.assertAlmostEqual(FUEL_FACTORS["bituminous_coal"].ef_tco2_per_unit, 1.8967, places=3)
+        self.assertNotIn("raw_coal", FUEL_FACTORS)  # 无统一原煤已核值，原演示raw_coal已移入历史对照
+        self.assertAlmostEqual(FUEL_FACTORS["natural_gas"].ef_tco2_per_unit, 21.8403, places=4)
         # 柴油: 42.652 * 0.02020 * 0.98 * 44 / 12 ≈ 3.0959 tCO2/t
-        self.assertAlmostEqual(FUEL_FACTORS["diesel"].ef_tco2_per_unit, 3.0959, places=3)
+        self.assertAlmostEqual(FUEL_FACTORS["diesel"].ef_tco2_per_unit, 3.1591, places=4)
+        self.assertAlmostEqual(FUEL_FACTORS["fuel_oil"].ef_tco2_per_unit, 3.2505, places=4)
+        self.assertAlmostEqual(FUEL_FACTORS["crude_oil"].ef_tco2_per_unit, 3.0665, places=4)
+        self.assertAlmostEqual(FUEL_FACTORS["lpg"].ef_tco2_per_unit, 3.1646, places=4)
 
 
     def test_data_sources_offline_verify(self) -> None:
@@ -82,7 +85,9 @@ class TestCarbonAccounting(unittest.TestCase):
     def test_grid_factor_registry_sources_and_count(self) -> None:
         self.assertEqual(GRID_FACTORS["national_2023"].ef_tco2_per_mwh, 0.5306)
         self.assertEqual(GRID_FACTORS["national_2022"].ef_tco2_per_mwh, 0.5366)
-        self.assertEqual(GRID_FACTORS["region_huabei_2022"].ef_tco2_per_mwh, 0.6776)
+        self.assertEqual(GRID_FACTORS["region_huabei_2023"].ef_tco2_per_mwh, 0.6361)
+        self.assertEqual(GRID_FACTORS["prov_yunnan_2023"].ef_tco2_per_mwh, 0.1333)
+        self.assertNotIn("prov_yunnan_2022", GRID_FACTORS)  # 2022省级表仅入历史字典
         fdf = factors_to_dataframe()
         self.assertGreaterEqual(len(fdf), 45)
         self.assertTrue((fdf["来源"].astype(str).str.len() > 3).all())

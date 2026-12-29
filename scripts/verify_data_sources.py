@@ -169,139 +169,135 @@ def validate_data(data: dict) -> tuple[int, int, int]:
 
 
 def repo_extra_checks(data: dict) -> None:
-    """本仓专属：代码内常量、缓存元数据与来源表数值对账。"""
-    by_id = {s["id"]: s for s in data["sources"]}
-
-    sys.path.insert(0, str(ROOT))
-    import inspect
-
-    from src.factors import FUEL_FACTORS, GRID_FACTORS, HEAT_FACTOR_DEFAULT
-    from src.native_carbon import run_carbon_monte_carlo
-
-    for item in data["sources"]:
-        for key, val in item.get("model_values", {}).get("grid_keys", {}).items():
-            assert GRID_FACTORS[key].ef_tco2_per_mwh == val, f"{key} 因子与来源表不一致"
-            if "_2022" in key:
-                assert GRID_FACTORS[key].year == 2022
-            elif key == "national_2023":
-                assert GRID_FACTORS[key].year == 2023
-    assert (
-        HEAT_FACTOR_DEFAULT["ef_tco2_per_unit"]
-        == by_id["heat_0_11_official"]["model_values"]["heat_ef"]
-    )
-    coal = FUEL_FACTORS["raw_coal"]
-    assert (
-        coal.ncv_gj_per_unit
-        == by_id["fuel_default_params"]["model_values"]["raw_coal_ncv"]
-    )
-    assert (
-        coal.carbon_content_tc_per_gj
-        == by_id["fuel_default_params"]["model_values"]["raw_coal_cc"]
-    )
-    assert (
-        coal.oxidation_rate
-        == by_id["fuel_default_params"]["model_values"]["raw_coal_ox"]
-    )
-    sig = inspect.signature(run_carbon_monte_carlo)
-    assert (
-        sig.parameters["seed"].default
-        == by_id["mc_seed_default"]["model_values"]["seed"]
-    )
-    assert (
-        sig.parameters["price_mean"].default
-        == by_id["mc_seed_default"]["model_values"]["price_mean"]
-    )
-    assert by_id["cea_spot_2026_12_28"]["used_in_model"] is False
-
-    # BEGIN extra handcheck hook
+    """Bind manifest entries to src/factors.py registries and model calls."""
+    import re as _re
+    import hashlib as _hashlib
     import sys as _sys
-
     if str(ROOT) not in _sys.path:
         _sys.path.insert(0, str(ROOT))
-    _sys.path.insert(0, str(ROOT))
-    from src.factors import FUEL_FACTORS as _FF
-
-    _f = _FF["raw_coal"]
-    _mv = {s["id"]: s for s in data["sources"]}["raw_coal_ef_hand_formula"][
-        "model_values"
-    ]
-    _calc = _mv["ncv"] * _mv["cc"] * _mv["of"] * 44.0 / 12.0
-    assert (
-        abs(_f.ncv_gj_per_unit - _mv["ncv"]) < 1e-12
-        and abs(_f.carbon_content_tc_per_gj - _mv["cc"]) < 1e-12
-        and abs(_f.oxidation_rate - _mv["of"]) < 1e-12
+    from src.factors import (
+        FUEL_FACTORS,
+        GRID_FACTORS,
+        GRID_FACTORS_2022_HISTORICAL,
+        HISTORICAL_FUEL_FACTORS_2011,
     )
-    assert (
-        abs(_calc - _f.ef_tco2_per_unit) < 1e-12
-        and abs(_calc - _mv["ef_exact"]) < 1e-12
-    )
-    # END extra handcheck hook
+    from src.ppa_roi import compute_green_power_roi_matrix as _roi_matrix
 
-    # 30 省因子官方表 3 逐省对账 + 文件哈希 + 云南绿电负结果实算对账
-    e30 = by_id.get("grid_30_provinces_2022")
-    if e30 is not None:
-        import hashlib as _hashlib
-        import re as _re
-        from src.ppa_roi import compute_green_power_roi_matrix as _roi_matrix
+    by_id = {s["id"]: s for s in data["sources"]}
 
-        m30 = e30["model_values"]
-        assert e30["verification_status"] == "已复核"
-        assert len(m30["provinces_zh"]) == 30
-        for zh_name, expected_ef in m30["provinces_zh"].items():
-            code_matches = [
-                gf.ef_tco2_per_mwh
-                for k, gf in GRID_FACTORS.items()
-                if k.startswith("prov_") and gf.name_zh.split(" (")[0] == zh_name
-            ]
-            assert len(code_matches) == 1 and code_matches[0] == expected_ef, (
-                f"30 省因子不一致: {zh_name}"
-            )
-        fpath = ROOT / m30["src_factors_path"]
-        assert fpath.is_file()
-        assert (
-            _hashlib.sha256(fpath.read_bytes()).hexdigest() == m30["src_factors_sha256"]
-        ), "src/factors.py 哈希漂移"
-        _expected_sha = m30["src_factors_sha256"]
-        for _field in ("download_method", "evidence_note"):
-            for _hex in _re.findall(r"\b[0-9a-fA-F]{64}\b", e30.get(_field, "")):
-                assert _hex.lower() == _expected_sha, (
-                    f"{_field} 文本中的 SHA-256 {_hex} 与实际文件/mode_values {_expected_sha} 不一致"
-                )
-        _readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
-        _readme_sha_checked = 0
-        for _line in _readme_text.splitlines():
-            if "src/factors.py" in _line and "SHA-256" in _line:
-                for _hex in _re.findall(r"\b[0-9a-fA-F]{64}\b", _line):
-                    _readme_sha_checked += 1
-                    assert _hex.lower() == _expected_sha, (
-                        f"README 文本中 src/factors.py 的 SHA-256 {_hex} 与实算 {_expected_sha} 不一致"
-                    )
-        assert _readme_sha_checked >= 1, "README 未找到可校验的 src/factors.py SHA-256 文本"
-        eneg = by_id["negative_result_green_premium_yunnan_loss"]
-        mv_neg = eneg["model_values"]
-        roi_df = _roi_matrix(
-            mv_neg["premium_yuan_per_mwh"], mv_neg["ets_price_yuan_per_t"]
-        )
-        yn = roi_df[roi_df["省份"] == "云南"].iloc[0]
-        assert yn["相对ETS碳价经济性"] == "偏贵(高于碳价)"
-        assert (
-            round(float(yn["隐含减排成本_元tCO2"]), 2)
-            == mv_neg["implied_abatement_cost_yuan_per_t_rounded"]
-        )
-        assert (
-            int((roi_df["相对ETS碳价经济性"] == "偏贵(高于碳价)").sum())
-            == mv_neg["expensive_province_count"]
-        )
-        net_calc = round(
-            GRID_FACTORS["prov_yunnan_2022"].ef_tco2_per_mwh
-            * mv_neg["ets_price_yuan_per_t"]
-            - mv_neg["premium_yuan_per_mwh"],
-            4,
-        )
-        assert (
-            abs(net_calc - mv_neg["net_benefit_yuan_per_mwh"]) < 1e-9
-            and net_calc == eneg["value"]
-        )
+    # 1. model_values.grid_keys reconciliation against GRID_FACTORS
+    for item in data["sources"]:
+        mv = item.get("model_values") or {}
+        grid_keys = mv.get("grid_keys") if isinstance(mv, dict) else None
+        if not isinstance(grid_keys, dict):
+            continue
+        for key, val in grid_keys.items():
+            assert key in GRID_FACTORS, f"未知 GRID_FACTORS 键: {key}"
+            assert GRID_FACTORS[key].ef_tco2_per_mwh == val, f"{key} 因子与来源表不一致"
+            year = GRID_FACTORS[key].year
+            if key.endswith("_2022"):
+                assert year == 2022
+            elif key.endswith("_2023"):
+                assert year == 2023
+            elif key.endswith("_2024"):
+                assert year == 2024
+
+    # 2. boundary completeness & no CC tag on government documents
+    for item in data["sources"]:
+        if item["id"].startswith(("grid_", "fuel_", "bituminous_")):
+            assert isinstance(item.get("boundary"), str) and len(item["boundary"]) >= 6, f"{item['id']} 缺少 boundary 说明"
+        if item["id"] in ("grid_national_2023", "grid_2023_national_regions", "grid_30_provinces_2023", "grid_residual_2023", "grid_fossil_2023", "grid_cfp_national_2024", "grid_cfp_generation_2024", "grid_cfp_td_loss_2024", "fuel_default_params"):
+            assert ("CC BY" not in item["license"]) and ("Creative Commons" not in item["license"]), f"{item['id']} 政府文件不得标 Creative Commons 开放许可"
+
+    # 3. Fuel 2025 verified baseline: full 11-item reconciliation with FUEL_FACTORS
+    fdp = by_id["fuel_default_params"]
+    assert fdp["verification_status"] == "已复核" and fdp["used_in_model"] is True
+    mv_fuels = fdp["model_values"]["fuels"]
+    assert set(mv_fuels) == set(FUEL_FACTORS) and len(FUEL_FACTORS) == 11
+    for fkey, fval in mv_fuels.items():
+        f = FUEL_FACTORS[fkey]
+        assert f.ncv_gj_per_unit == fval["ncv"] and f.carbon_content_tc_per_gj == fval["cc"] and f.oxidation_rate == fval["of"]
+        assert f.unit == fval["unit"]
+        assert abs(f.ef_tco2_per_unit - fval["ef_exact"]) < 1e-12
+        assert round(f.ef_tco2_per_unit, 4) == fval["ef_rounded4"]
+    expected_oilgas4 = {"gasoline": 2.9848, "diesel": 3.1591, "crude_oil": 3.0665, "fuel_oil": 3.2505, "lpg": 3.1646, "natural_gas": 21.8403}
+    for k, v4 in expected_oilgas4.items():
+        assert round(FUEL_FACTORS[k].ef_tco2_per_unit, 4) == v4 and FUEL_FACTORS[k].oxidation_rate == 1.0
+    assert "raw_coal" not in FUEL_FACTORS, "演示原煤不得留在默认 FUEL_FACTORS"
+
+    # 4. Historical 2011 fuel & 2022 grid groups isolated with used_in_model=false
+    fhist = by_id["fuel_2011_historical_params"]
+    assert fhist["verification_status"] == "演示参数" and fhist["used_in_model"] is False
+    assert len(HISTORICAL_FUEL_FACTORS_2011) == 7 and "raw_coal" in HISTORICAL_FUEL_FACTORS_2011
+    for k, v in fhist["model_values"]["historical_fuels"].items():
+        f = HISTORICAL_FUEL_FACTORS_2011[k]
+        assert abs(f.ef_tco2_per_unit - v["ef_exact"]) < 1e-12
+    ghist = by_id["grid_2022_historical"]
+    assert ghist["used_in_model"] is False
+    for zh_name, val in ghist["model_values"]["provinces_zh"].items():
+        matches = [g for g in GRID_FACTORS_2022_HISTORICAL.values() if g.level == "省级" and g.name_zh.startswith(zh_name + " ")]
+        assert len(matches) == 1 and matches[0].ef_tco2_per_mwh == val
+
+    # 5. Hand-calculation formula binding
+    h = by_id["bituminous_coal_ef_hand_formula"]
+    assert h["verification_status"] == "已复核" and h["used_in_model"] is True
+    assert "NCV" in h["metric_or_scope"] and "CC" in h["metric_or_scope"] and "OF" in h["metric_or_scope"] and "44/12" in h["metric_or_scope"]
+    hm = h["model_values"]
+    hkey = hm.get("key", "bituminous_coal")
+    ff = FUEL_FACTORS[hkey]
+    assert ff.ncv_gj_per_unit == hm["ncv"] and ff.carbon_content_tc_per_gj == hm["cc"] and ff.oxidation_rate == hm["of"]
+    hand = ff.ncv_gj_per_unit * ff.carbon_content_tc_per_gj * ff.oxidation_rate * (44.0 / 12.0)
+    assert abs(hand - ff.ef_tco2_per_unit) < 1e-12
+    assert abs(hm["ef_exact"] - ff.ef_tco2_per_unit) < 1e-12
+    assert h["value"] == round(ff.ef_tco2_per_unit, 4)
+
+    # 6. 30-province 2023 table + src/factors.py SHA-256 + README/manifest text SHA anti-drift
+    e30 = by_id.get("grid_30_provinces_2023")
+    assert e30 is not None and e30.get("used_in_model") is True and e30.get("verification_status") == "已复核"
+    m30 = e30.get("model_values") or {}
+    provs = m30.get("provinces_zh")
+    assert isinstance(provs, dict) and len(provs) == 30, "provinces_zh 必须恰含 30 省"
+    for zh_name, val in provs.items():
+        matches = [g for g in GRID_FACTORS.values() if g.level == "省级" and g.name_zh.split(" (")[0] == zh_name]
+        assert len(matches) == 1, f"{zh_name} 在默认 GRID_FACTORS 省级中不唯一（应仅剩2023版）"
+        assert matches[0].ef_tco2_per_mwh == val, f"{zh_name} 省值 {val} 与代码 {matches[0].ef_tco2_per_mwh} 不一致"
+    assert sum(1 for g in GRID_FACTORS.values() if g.level == "省级") == 30
+    assert provs["云南"] == GRID_FACTORS["prov_yunnan_2023"].ef_tco2_per_mwh and GRID_FACTORS["prov_yunnan_2023"].ef_tco2_per_mwh != 0.1073
+
+    assert m30.get("src_factors_path") == "src/factors.py"
+    fp = ROOT / m30["src_factors_path"]
+    assert fp.is_file()
+    actual_sha = _hashlib.sha256(fp.read_bytes()).hexdigest()
+    expected_sha = m30.get("src_factors_sha256")
+    assert isinstance(expected_sha, str) and len(expected_sha) == 64 and expected_sha == actual_sha, f"src_factors_sha256 与实际文件不一致: manifest={expected_sha} actual={actual_sha}"
+    assert expected_sha in json.dumps(data, ensure_ascii=False), "model_values 文件哈希未进入 manifest 文本"
+    assert actual_sha in _re.findall(r"\b[0-9a-fA-F]{64}\b", e30.get("download_method", "")), "download_method 文本中的 SHA-256 与实际文件不一致"
+    for _hex in _re.findall(r"\b[0-9a-fA-F]{64}\b", e30.get("evidence_note", "")):
+        assert _hex.lower() == expected_sha, f"evidence_note 文本 SHA-256 {_hex} 与实际不一致"
+    _readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
+    _readme_sha_checked = 0
+    for _line in _readme_text.splitlines():
+        if "src/factors.py" in _line and "SHA-256" in _line:
+            for _hex in _re.findall(r"\b[0-9a-fA-F]{64}\b", _line):
+                _readme_sha_checked += 1
+                assert _hex.lower() == expected_sha, f"README 文本中 src/factors.py 的 SHA-256 {_hex} 与实算 {expected_sha} 不一致"
+    assert _readme_sha_checked >= 1, "README 未找到可校验的 src/factors.py SHA-256 文本"
+
+    # 7. Negative result entry recomputed from live model
+    eneg = by_id["negative_result_green_premium_yunnan_loss"]
+    mv_neg = eneg["model_values"]
+    assert eneg["used_in_model"] is False
+    assert mv_neg["yunnan_grid_ef_tco2_per_mwh"] == GRID_FACTORS["prov_yunnan_2023"].ef_tco2_per_mwh
+    roi_df = _roi_matrix(mv_neg["premium_yuan_per_mwh"], mv_neg["ets_price_yuan_per_t"])
+    yn = roi_df[roi_df["省份"] == "云南"].iloc[0]
+    assert yn["相对ETS碳价经济性"] == "偏贵(高于碳价)"
+    assert round(float(yn["隐含减排成本_元tCO2"]), 2) == mv_neg["implied_abatement_cost_yuan_per_t_rounded"]
+    assert int((roi_df["相对ETS碳价经济性"] == "偏贵(高于碳价)").sum()) == mv_neg["expensive_province_count"]
+    net_calc = round(GRID_FACTORS["prov_yunnan_2023"].ef_tco2_per_mwh * mv_neg["ets_price_yuan_per_t"] - mv_neg["premium_yuan_per_mwh"], 4)
+    saving_calc = round(GRID_FACTORS["prov_yunnan_2023"].ef_tco2_per_mwh * mv_neg["ets_price_yuan_per_t"], 4)
+    assert abs(net_calc - mv_neg["net_benefit_yuan_per_mwh"]) < 1e-9 and net_calc == eneg["value"] and net_calc < 0
+    assert abs(saving_calc - mv_neg["carbon_saving_yuan_per_mwh"]) < 1e-9
+    assert f"{saving_calc:.4f}" in eneg["metric_or_scope"] and f"{net_calc:.4f}" in eneg["metric_or_scope"]
 
 
 def _replace_or_insert_block(readme_text: str, full_block: str, anchor_h2: str) -> str:

@@ -106,7 +106,7 @@ with t5:
     st.dataframe(cbam_df, use_container_width=True, hide_index=True)
 
 with t6:
-    st.plotly_chart(px.bar(prov_df, x="省份", y="电网因子_tCO2_MWh", title="全国 30 省电力排放因子排名 (生态环境部 2022)"), use_container_width=True)
+    st.plotly_chart(px.bar(prov_df, x="省份", y="电网因子_tCO2_MWh", title="全国 30 省电力排放因子排名 (生态环境部 2023)"), use_container_width=True)
     st.plotly_chart(px.line(pw_df, x="年份", y=["基准增长情景_tCO2", "SBTi1.5度目标_tCO2"], markers=True, title="2025–2035 SBTi 1.5℃ 脱碳路径"), use_container_width=True)
 
 with t7:
