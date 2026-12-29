@@ -13,7 +13,13 @@ import pandas as pd
 
 from src.calculator import compute_carbon_accounting, create_demo_enterprise_data
 from src.exporter import build_excel_bytes, build_markdown_report
-from src.factors import FUEL_FACTORS, GRID_FACTORS, factors_to_dataframe
+from src.factors import (
+    FUEL_FACTORS,
+    GRID_FACTORS,
+    GRID_FACTORS_2022_HISTORICAL,
+    combine_cfp_with_transmission,
+    factors_to_dataframe,
+)
 from src.scenarios import (
     compute_carbon_price_sensitivity,
     evaluate_scenarios,
@@ -84,7 +90,8 @@ class TestCarbonAccounting(unittest.TestCase):
 
     def test_grid_factor_registry_sources_and_count(self) -> None:
         self.assertEqual(GRID_FACTORS["national_2023"].ef_tco2_per_mwh, 0.5306)
-        self.assertEqual(GRID_FACTORS["national_2022"].ef_tco2_per_mwh, 0.5366)
+        self.assertNotIn("national_2022", GRID_FACTORS)
+        self.assertEqual(GRID_FACTORS_2022_HISTORICAL["national_2022"].ef_tco2_per_mwh, 0.5366)
         self.assertEqual(GRID_FACTORS["region_huabei_2023"].ef_tco2_per_mwh, 0.6361)
         self.assertEqual(GRID_FACTORS["prov_yunnan_2023"].ef_tco2_per_mwh, 0.1333)
         self.assertNotIn("prov_yunnan_2022", GRID_FACTORS)  # 2022省级表仅入历史字典
@@ -139,6 +146,18 @@ class TestCarbonAccounting(unittest.TestCase):
         md = build_markdown_report(res, sc)
         self.assertIn("Scope 1", md)
         self.assertIn("减排情景对比", md)
+
+    def test_tnd_cfp_anti_double_count_guards(self) -> None:
+        self.assertAlmostEqual(combine_cfp_with_transmission("cfp_solar_pv_2024", "incl_loss"), 0.0847, places=8)
+        self.assertAlmostEqual(combine_cfp_with_transmission("cfp_coal_2024", "excl_loss"), 0.9286, places=8)
+        self.assertAlmostEqual(combine_cfp_with_transmission("cfp_solar_pv_2024", "none"), 0.052, places=8)
+        for mode in ("incl_loss", "excl_loss"):
+            with self.assertRaises(ValueError):
+                combine_cfp_with_transmission("cfp_national_2024", mode)
+        with self.assertRaises(ValueError):
+            combine_cfp_with_transmission("national_2023", "incl_loss")
+        with self.assertRaises(ValueError):
+            combine_cfp_with_transmission("cfp_solar_pv_2024", "double")
 
 
 if __name__ == "__main__":

@@ -134,7 +134,6 @@ _GRID_ITEMS: List[GridFactor] = [
     GridFactor("prov_qinghai_2023", "青海 (2023)", "省级", 0.1796, 0.1229, _SRC_GRID_2023_47, 2023, _BND_AVG + "；公告2025年第47号表3"),
     GridFactor("prov_ningxia_2023", "宁夏 (2023)", "省级", 0.6187, 0.1229, _SRC_GRID_2023_47, 2023, _BND_AVG + "；公告2025年第47号表3"),
     GridFactor("prov_xinjiang_2023", "新疆 (2023)", "省级", 0.6021, 0.1229, _SRC_GRID_2023_47, 2023, _BND_AVG + "；公告2025年第47号表3"),
-    GridFactor("national_2022", "全国平均 (2022)", "全国", 0.5366, 0.1229, _SRC_GRID_2022, 2022, "2022年全国平均因子历史对比值，默认不使用"),
     GridFactor("cfp_national_2024", "全国电力平均碳足迹 (2024)", "碳足迹口径", 0.5777, 0.1229, _SRC_CFP_19, 2024, _BND_CFP + "；19号公告表1"),
     GridFactor("cfp_coal_2024", "燃煤发电碳足迹 (2024)", "碳足迹口径", 0.924, 0.1229, _SRC_CFP_19, 2024, _BND_CFP + "；19号公告表2分发电类型口径"),
     GridFactor("cfp_gas_2024", "燃气发电碳足迹 (2024)", "碳足迹口径", 0.4503, 0.1229, _SRC_CFP_19, 2024, _BND_CFP + "；19号公告表2分发电类型口径"),
@@ -153,6 +152,7 @@ GRID_FACTORS: Dict[str, GridFactor] = {item.key: item for item in _GRID_ITEMS}
 
 # 2022 年区域与省级电力因子历史对照库（不放入默认 GRID_FACTORS，不进默认对比与绿电ROI模型）
 GRID_FACTORS_2022_HISTORICAL: Dict[str, GridFactor] = {
+    "national_2022": GridFactor("national_2022", "全国平均 (2022)", "全国", 0.5366, 0.1229, _SRC_GRID_2022, 2022, "2022年全国平均因子历史对照值，仅用于跨年追溯对比，不进默认 GRID_FACTORS"),
     "region_huabei_2022": GridFactor("region_huabei_2022", "华北区域电网 (2022)", "区域", 0.6776, 0.1229, _SRC_GRID_2022, 2022, "2022年历史对照因子，不进默认基准"),
     "region_dongbei_2022": GridFactor("region_dongbei_2022", "东北区域电网 (2022)", "区域", 0.5564, 0.1229, _SRC_GRID_2022, 2022, "2022年历史对照因子，不进默认基准"),
     "region_huadong_2022": GridFactor("region_huadong_2022", "华东区域电网 (2022)", "区域", 0.5617, 0.1229, _SRC_GRID_2022, 2022, "2022年历史对照因子，不进默认基准"),
@@ -239,3 +239,25 @@ def factors_to_dataframe() -> pd.DataFrame:
             }
         )
     return pd.DataFrame(rows)
+
+
+def combine_cfp_with_transmission(base_key: str, td_mode: str = "none") -> float:
+    """Combine a 2024 power carbon footprint factor with transmission & distribution CFP (19号公告表3) with anti-double-count guards.
+
+    td_mode: "none" (no T&D term), "excl_loss" (add 0.0046 kgCO2e/kWh, without line loss), "incl_loss" (add 0.0327 kgCO2e/kWh, with line loss).
+    Guards:
+    - Rejects non-CFP Scope 2 CO2 factors (cross-boundary mixing).
+    - Rejects any T&D addition to ``cfp_national_2024`` (0.5777 national average CFP already embodies power delivery boundary).
+    - Rejects unknown td_mode values.
+    """
+    if td_mode not in {"none", "excl_loss", "incl_loss"}:
+        raise ValueError(f"非法输配电碳足迹叠加模式: {td_mode!r}（仅允许 none / excl_loss / incl_loss）")
+    if base_key not in GRID_FACTORS:
+        raise ValueError(f"未知电力因子键: {base_key!r}")
+    base = GRID_FACTORS[base_key]
+    if base.level != "碳足迹口径":
+        raise ValueError(f"{base_key} 属于 Scope 2 CO2/其他口径而非 2024 碳足迹口径，禁止跨边界叠加输配电碳足迹")
+    if base_key == "cfp_national_2024" and td_mode != "none":
+        raise ValueError("全国平均电力碳足迹 0.5777 已含输配环节边界，禁止再叠加含/不含线损输配电因子（重复计算）")
+    extra = 0.0 if td_mode == "none" else (0.0046 if td_mode == "excl_loss" else 0.0327)
+    return round(base.ef_tco2_per_mwh + extra, 10)
