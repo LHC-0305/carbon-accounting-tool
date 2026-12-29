@@ -1,4 +1,4 @@
-"""Unit tests for v3.0 modules: EU CBAM tariff schedule, Scope 3 screening, and fast C99 histogram MC."""
+"""Unit tests for EU CBAM tariff schedule, Scope 3 screening, and histogram Monte Carlo."""
 
 from __future__ import annotations
 

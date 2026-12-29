@@ -2,9 +2,9 @@
 
 [![CI](https://github.com/LHC-0305/carbon-accounting-tool/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LHC-0305/carbon-accounting-tool/actions/workflows/ci.yml)
 
-面向企业温室气体核算、碳履约成本测算与减排路径评估的纯 Python 开源工具包：内置**生态环境部 2023/2022 全国、7 大区域及 30 省市电力平均二氧化碳排放因子**、外购热力默认因子与 **7 类化石燃料参数**（全部标注官方来源与年份），支持 **Scope 1 / Scope 2 精确核算（可手算复算对账）**、能耗折标煤（`tce`）与碳排错配分析、**5 大减排情景对比**、**碳价履约成本敏感性**、命令行 CLI、Streamlit + Plotly 交互看板及 **基础版 6 工作表 / 完整高管版 12 工作表两档 Excel 报告导出**。
+面向企业温室气体核算、碳履约成本测算与减排路径评估的纯 Python 开源工具包：内置**生态环境部 2023/2022 全国、7 大区域及 30 省市电力平均二氧化碳排放因子**与外购热力官方公告因子（均标注官方来源、年份且已在线核原页），以及 **7 类化石燃料燃烧参数**（逐项核对 2011 清单指南未命中原表同组数值，如实标注为**演示参数**），支持 **Scope 1 / Scope 2 精确核算（可手算复算对账）**、能耗折标煤（`tce`）与碳排错配分析、**5 大减排情景对比**、**碳价履约成本敏感性**、命令行 CLI、Streamlit + Plotly 交互看板及 **基础版 6 工作表 / 完整高管版 12 工作表两档 Excel 报告导出**。
 
-> **数据声明**：内置企业年度能耗 `examples/demo_enterprise_energy.csv` 为参考中型制造企业特征构造的**合成演示数据**（非任何真实企业披露数据）。电力与热力排放因子来自生态环境部公开公告及填报说明（本次已在线核原页/PDF），化石燃料参数采用行业指南与 IPCC 惯用缺省口径（来源、年份与核验状态完整标注）（详见 `examples/outputs/emission_factors_registry.csv`）。
+> **数据声明**：内置企业年度能耗 `examples/demo_enterprise_energy.csv` 为参考中型制造企业特征构造的**合成演示数据**（非任何真实企业披露数据）。电力与热力排放因子来自生态环境部公开公告及填报说明（本次已在线核原页正文/表 3/PDF）；7 类化石燃料参数经逐项核对未在 2011《省级温室气体清单编制指南》原表命中同组数值，统一按**演示参数**管理（非已核官方因子，具体核查差异见来源表与 `src/factors.py`）（详见 `examples/outputs/emission_factors_registry.csv`）。
 
 ## 核心核算公式（完全可手算复算）
 
@@ -37,11 +37,13 @@
 | 2022 年全国及七大区域电力平均二氧化碳排放因子 | 代码内置全国(2022)与华北/东北/华东/华中/西北/南方/西南(2022)因子（0.5366；华北0.6776 等7区 tCO₂/MWh） | 2022 年因子（2024-12-26 公告发布） | 政府公开排放因子公告 | 已复核 | 是 | [原页](https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202412/t20241226_1099413.html) | 打开公告 HTML 内嵌表核对或选 national_2022 / region_*_2022 |
 | 外购热力默认排放因子 | Scope 2 外购蒸汽/热水默认因子（0.11 tCO₂/GJ） | 2023-10 公开填报说明（延续指南缺省口径；代码注册年份2015） | 政府公开核算填报规范 | 已复核 | 是 | [原页](https://www.mee.gov.cn/xxgk2018/xxgk/xxgk06/202310/W020231018422353335935.pdf) | 查阅官方 PDF 7.4.2.3 节或界面自定义热力因子 |
 | IPCC 2006 国家温室气体清单指南 第二卷 能源方法论 | 化石燃料燃烧碳排放核算方法论（NCV × 单位热值含碳量 × 氧化率 × 44/12） | 2006 IPCC Guidelines Vol.2 Energy（含 Ch.2 Stationary Combustion） | IPCC 官方公开出版物（引用须署名） | 已复核 | 否 | [原页](https://www.ipcc-nggip.iges.or.jp/public/2006gl/vol2.html) | 从官方目录页下载第2章固定源燃烧 PDF |
-| 7 类化石燃料默认缺省参数表（原煤 NCV/含碳量/氧化率等） | 原煤 NCV 20.908 GJ/t、单位热值含碳量 0.02637 tC/GJ、碳氧化率 0.94（折标系数0.7143）（1.9003 tCO₂/t（原煤折算示例）） | 代码标注 2011 指南参数年份 | MIT License 代码；因子参数须核对对应行业指南适用性 | 演示参数 | 是 | [原页](https://github.com/LHC-0305/carbon-accounting-tool) | 在 src/factors.py 查看或界面覆盖活动参数 |
-| 模型基准碳价演示参数 | 碳履约成本与减排收益测算的基准碳价（非市场实时行情）（95 元/tCO₂） | v0.1 默认参数 | MIT License（演示假设，非市场报价） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/carbon-accounting-tool) | 界面滑块或 --carbon-price 参数调整 |
+| 7 类化石燃料默认缺省参数表（原煤 NCV/含碳量/氧化率等） | 7 类化石燃料燃烧默认参数（低位热值 / 单位热值含碳量 / 碳氧化率）——演示参数，非逐项命中 2011 指南原表（1.9003 tCO₂/t（原煤折算示例）） | 当前版本默认演示参数（原标年份 2011 仅作参考年份，非逐项核原表年份） | MIT License 代码；参数为演示参数（未逐项命中 2011 清单指南原表同组数值，不作已核官方因子宣传） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/carbon-accounting-tool/blob/main/src/factors.py) | 随代码仓库获取 src/factors.py 中的 FUEL_FACTORS（无独立外部数据包下载）；参数参考核对文件：国家发改委行业企业核算指南 PDF https://www.ndrc.gov.cn/xxgk/zcfb/tz/201311/W020190905508187346415.pdf |
+| 模型基准碳价演示参数 | 碳履约成本与减排收益测算的基准碳价（非市场实时行情）（95 元/tCO₂） | v0.1 默认参数 | MIT License（演示假设，非市场报价） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/carbon-accounting-tool/blob/main/src/native_carbon.py) | 界面滑块或 --carbon-price 参数调整 |
 | 全国碳市场 CEA 综合价格时点行情（外部参考） | 上海环交所全国碳排放权交易综合价格收盘价（仅外部参考，不进基准模型）（91.29 元/吨（收盘）） | 2026-12-28 15:00 时点收盘（开盘90.00、最高91.70、最低89.99、涨跌+0.92） | 交易所公开行情展示（转载引用须注明来源与时点，禁止冒称实时行情） | 已复核 | 否 | [原页](https://www.cneeex.com/zhhq/quotshown.html) | 打开上海环交所官方行情页查看最新时点 |
-| 蒙特卡洛不确定性模拟默认随机种子 | run_carbon_monte_carlo 默认随机种子与碳价均值参数，保证同输入可复现（20261225 整数随机种子） | v0.1 默认参数 | MIT License | 演示参数 | 是 | [原页](https://github.com/LHC-0305/carbon-accounting-tool) | 调用 run_carbon_monte_carlo(..., seed=20261225) 复算 |
-| 原煤燃烧排放因子手算公式对账（NCV×CC×OF×44/12） | 原煤缺省参数 NCV=20.908 GJ/t、碳含量 CC=0.02637 tC/GJ、氧化率 OF=0.94，手算排放因子 = 20.908×0.02637×0.94×44/12 = 1.9002988488 tCO₂/t（1.9003 tCO₂/t（精确 1.9002988488，README/代码四舍五入展示 1.9003）） | v0.1（参数版本年标注 2011 行业指南/IPCC 缺省口径） | MIT License（模型默认演示因子参数） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/carbon-accounting-tool) | 直接读取 FUEL_FACTORS['raw_coal'].ef_tco2_per_unit 并对乘积复算 |
+| 蒙特卡洛不确定性模拟默认随机种子 | run_carbon_monte_carlo 默认随机种子与碳价均值参数，保证同输入可复现（20261225 整数随机种子） | v0.1 默认参数 | MIT License | 演示参数 | 是 | [原页](https://github.com/LHC-0305/carbon-accounting-tool/blob/main/src/native_carbon.py) | 调用 run_carbon_monte_carlo(..., seed=20261225) 复算 |
+| 原煤燃烧排放因子手算公式对账（NCV×CC×OF×44/12） | 原煤缺省参数 NCV=20.908 GJ/t、碳含量 CC=0.02637 tC/GJ、氧化率 OF=0.94，手算排放因子 = 20.908×0.02637×0.94×44/12 = 1.9002988488 tCO₂/t（1.9003 tCO₂/t（精确 1.9002988488，README/代码四舍五入展示 1.9003）） | v0.1（参数版本年标注 2011 行业指南/IPCC 缺省口径） | MIT License（模型默认演示因子参数） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/carbon-accounting-tool/blob/main/src/factors.py) | 直接读取 FUEL_FACTORS['raw_coal'].ef_tco2_per_unit 并对乘积复算 |
+| 2022 年 30 省省级电力平均二氧化碳排放因子（合并组条目） | 30 省省级电力平均排放因子全量入 manifest；区间 0.1073（云南）–0.7252（河北）kgCO2/kWh，示例：河北 0.7252、江苏 0.5978、广东 0.4403、四川 0.1404、云南 0.1073（区间 0.1073–0.7252（30 省逐省值见 model_values.provinces_zh 与 src/factors.py） kgCO2/kWh（数值同 tCO2/MWh）） | 2022 年电力因子（公告落款 2024-12-20，官网发布 2024-12-26）；适用年份 2022 | 政府公开排放因子公告（公开引用并注明来源与适用年份） | 已复核 | 否 | [原页](https://www.mee.gov.cn/xxgk2018/xxgk/xxgk01/202412/t20241226_1099413.html) | 公告页正文表 3 直接查看 30 省因子（该公告无独立 PDF 附件）；本地入库文件 src/factors.py（SHA-256: 952a74310b451fdf3e69e842f355d94c0486f6348a74782be18ded9a79cce067），代码键名 prov_<省拼音>_2022 |
+| 负结果记录：云南低电网因子下采购 40 元/MWh 溢价绿电替代碳配额不经济（净亏损） | 非定义性业务负结果：在云南 2022 电网因子 0.1073 tCO2/MWh 下，购买溢价 40 元/MWh 的绿电抵扣碳排放，单 MWh 碳成本仅节省 10.1935 元、远低于 40 元溢价，每替代 1 MWh 净经济损失 29.8065 元；30 省中 6 省在 40 元/MWh 溢价、95 元/t 碳价下隐含减排成本高于碳价（-29.8065 元/MWh（单位电量净经济性收益 = 碳成本节省 − 绿电溢价）） | 当前版本模型实跑（参数情景：绿电溢价 40 元/MWh、ETS 碳价 95 元/tCO2） | MIT License（模型演示参数情景负结果记录，非市场投资建议） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/carbon-accounting-tool/blob/main/src/ppa_roi.py) | 代码内置模型；复算命令：python3 -c "from src.ppa_roi import compute_green_power_roi_matrix as f; print(f(40.0, 95.0).to_string())" |
 <!-- END:DATA_SOURCE_TABLE -->
 
 ## 示例核算实测结果（演示数据，全国 2023 电网因子 `0.5306`）
@@ -99,7 +101,7 @@
 
 ```bash
 pip install -r requirements.txt
-python3 -m unittest discover -s tests -v              # 21 项单元测试全部通过（含手算对账、C/Python 核一致性与情景约束）
+python3 -m unittest discover -s tests -v              # 24 项单元测试全部通过（含手算对账、C/Python 核一致性与情景约束）
 python3 cli.py --grid national_2023 --carbon-price 95 --excel out.xlsx
 python3 examples/generate_outputs.py                  # 生成演示 CSV、因子来源 CSV、基础 6 表 Excel、报告与基础 5 张中文图
 streamlit run app.py                                  # 启动交互式看板（支持上传自定义 CSV 与参数调优）
@@ -114,7 +116,7 @@ carbon-accounting-tool/
 │   ├── calculator.py    # Scope 1/2 核算引擎、折标煤与手算对账明细
 │   ├── scenarios.py     # 5 大减排情景对比与碳价敏感性矩阵
 │   └── exporter.py      # 基础版 6 工作表 + 完整高管版 12 工作表两档 Excel、因子表 CSV 与简报导出
-├── tests/              # 21 项单元测试（手算复算、对账误差、绿电归零、情景单调性与扩展模块）
+├── tests/              # 24 项单元测试（8 个语义命名测试文件：核算手算对账、MACC/MC、CBAM/Scope3、30省/PCF/SBTi、解析法与Excel、简报、CAPEX/PPA/DQR、小时Scope2/ICP）
 ├── examples/
 │   ├── demo_enterprise_energy.csv
 │   ├── generate_outputs.py
@@ -140,4 +142,4 @@ carbon-accounting-tool/
 - **两档 Excel 报告导出（实跑核验工作表数）**：基础导出 `build_excel_bytes()` 生成 **6 个工作表**（`核算总览KPI`、`Scope汇总`、`分项核算明细`、`减排情景对比`、`碳价成本敏感性`、`排放因子来源库`）；完整高管版导出 `build_full_v5_excel_bytes()` 生成 **12 个工作表**（上述前 5 表 + `MACC边际减排成本`、`CBAM碳关税2026-2034`、`Scope3供应链筛查`、`30省电网因子排名`、`SBTi脱碳路径2025-2035`、`不确定性方差贡献` + `排放因子来源库`）。
 - **减排情景与敏感性分析**：5 大减排情景对比、碳价成本敏感性矩阵、绿电替代与煤改气经济性测算。
 - **进阶风险与战略模块**：解析法与 C99 内核蒙特卡洛不确定性交叉验证（默认固定种子 `20261225` 可复现）、方差贡献归因、边际减排成本曲线（MACC）、EU CBAM 碳关税时间表、Scope 3 供应链筛查、30 省绿电隐含成本、SBTi 脱碳路径与内部碳定价压力测试。
-- **质量与工程**：命令行 CLI、Streamlit + Plotly 交互看板、C 共享库加速（无编译环境自动回退纯 Python）与 **21 项** `unittest` 单元测试。
+- **质量与工程**：命令行 CLI、Streamlit + Plotly 交互看板、C 共享库加速（无编译环境自动回退纯 Python）与 **24 项** `unittest` 单元测试。

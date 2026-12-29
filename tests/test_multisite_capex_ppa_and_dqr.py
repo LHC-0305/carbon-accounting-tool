@@ -1,4 +1,4 @@
-"""Unit tests for v7.0 modules: multi-site consolidation, 0-1 knapsack CAPEX optimizer, PPA ROI, DQR audit."""
+"""Unit tests for multi-site consolidation, CAPEX knapsack optimizer, PPA ROI, and data quality audit."""
 
 from __future__ import annotations
 

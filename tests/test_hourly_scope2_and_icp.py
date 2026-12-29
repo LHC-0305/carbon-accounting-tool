@@ -1,4 +1,4 @@
-"""Unit tests for v8.0 modules: 8760h dynamic Scope 2 calibration & ICP EBITDA stress test."""
+"""Unit tests for 8760h dynamic Scope 2 calibration and ICP EBITDA stress test."""
 
 from __future__ import annotations
 

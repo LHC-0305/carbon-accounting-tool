@@ -13,7 +13,9 @@ import json
 import re
 import sys
 import urllib.request
+from datetime import date as _date
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "docs" / "data_sources.json"
@@ -34,6 +36,7 @@ REQUIRED_FIELDS = (
     "download_method",
     "verification_status",
     "used_in_model",
+    "is_point_in_time",
     "evidence_note",
 )
 VALID_STATUS = {"已复核", "演示参数", "待核验"}
@@ -92,19 +95,16 @@ def render_full_block(data: dict) -> str:
 
 
 def validate_data(data: dict) -> tuple[int, int, int]:
-    """校验来源表 schema、状态机规则（待核验不进模型）、时点日期与文本洁净度。"""
-    assert data.get("verified_on") == "2026-12-29", (
-        "verified_on 须为本次在线复核日期 2026-12-29"
-    )
-    assert data.get("project_version"), "project_version 不能为空"
-    assert data.get("demo_data_notice"), "demo_data_notice 不能为空"
-    sources = data.get("sources")
-    assert isinstance(sources, list) and len(sources) >= 4, (
-        "sources 至少包含 4 条来源记录"
-    )
-    ids: set[str] = set()
+    assert isinstance(data.get("slug"), str) and data["slug"].strip(), "slug 缺失"
+    vo = str(data.get("verified_on", ""))
+    assert DATE_RE.fullmatch(vo), f"verified_on 须为 YYYY-MM-DD 日期格式，实际为 {vo!r}"
+    vo_date = _date.fromisoformat(vo)
+    assert vo_date <= _date.today(), f"verified_on 不得晚于当前日期: {vo}"
+    assert isinstance(data.get("sources"), list) and data["sources"], "sources 必须非空"
+    ids = set()
     n_ver = n_demo = n_pend = 0
-    for item in sources:
+    for item in data["sources"]:
+        assert isinstance(item, dict)
         for field in REQUIRED_FIELDS:
             assert field in item, f"来源 {item.get('id', '?')} 缺少字段 {field}"
         sid = item["id"]
@@ -113,7 +113,10 @@ def validate_data(data: dict) -> tuple[int, int, int]:
         st = item["verification_status"]
         assert st in VALID_STATUS, f"非法核验状态 {st}"
         assert isinstance(item["used_in_model"], bool), (
-            f"{sid} 的 used_in_model 必须是布尔值"
+            f"{sid} used_in_model 必须是布尔值"
+        )
+        assert isinstance(item["is_point_in_time"], bool), (
+            f"{sid} is_point_in_time 必须是布尔值"
         )
         if st == "待核验":
             n_pend += 1
@@ -124,7 +127,7 @@ def validate_data(data: dict) -> tuple[int, int, int]:
             assert "演示" in blob, f"演示参数来源 {sid} 须明确标注演示字样"
         else:
             n_ver += 1
-        if item.get("is_point_in_time"):
+        if item["is_point_in_time"]:
             assert DATE_RE.search(str(item["version_or_date"])), (
                 f"时点型指标 {sid} 必须在版本/时点字段精确标注 YYYY-MM-DD 日期"
             )
@@ -132,6 +135,18 @@ def validate_data(data: dict) -> tuple[int, int, int]:
         assert url.startswith(("https://", "http://")) and " " not in url, (
             f"URL 格式非法: {url}"
         )
+        assert urlparse(url).path not in ("", "/"), (
+            f"{sid} url 不得为裸域名首页，须指向具体页面/文件"
+        )
+        gh_root = f"https://github.com/LHC-0305/{data['slug']}"
+        assert url.rstrip("/") != gh_root, (
+            f"{sid} 内部链接不得只指仓库根目录，须指向具体文件"
+        )
+        if url.startswith(gh_root + "/blob/main/"):
+            rel_target = url[len(gh_root + "/blob/main/") :].split("#")[0]
+            assert rel_target and (ROOT / rel_target).is_file(), (
+                f"{sid} 内部链接目标文件不存在: {rel_target}"
+            )
         for field in (
             "name",
             "metric_or_scope",
@@ -221,6 +236,55 @@ def repo_extra_checks(data: dict) -> None:
         and abs(_calc - _mv["ef_exact"]) < 1e-12
     )
     # END extra handcheck hook
+
+    # 30 省因子官方表 3 逐省对账 + 文件哈希 + 云南绿电负结果实算对账
+    e30 = by_id.get("grid_30_provinces_2022")
+    if e30 is not None:
+        import hashlib as _hashlib
+        from src.ppa_roi import compute_green_power_roi_matrix as _roi_matrix
+
+        m30 = e30["model_values"]
+        assert e30["verification_status"] == "已复核"
+        assert len(m30["provinces_zh"]) == 30
+        for zh_name, expected_ef in m30["provinces_zh"].items():
+            code_matches = [
+                gf.ef_tco2_per_mwh
+                for k, gf in GRID_FACTORS.items()
+                if k.startswith("prov_") and gf.name_zh.split(" (")[0] == zh_name
+            ]
+            assert len(code_matches) == 1 and code_matches[0] == expected_ef, (
+                f"30 省因子不一致: {zh_name}"
+            )
+        fpath = ROOT / m30["src_factors_path"]
+        assert fpath.is_file()
+        assert (
+            _hashlib.sha256(fpath.read_bytes()).hexdigest() == m30["src_factors_sha256"]
+        ), "src/factors.py 哈希漂移"
+        eneg = by_id["negative_result_green_premium_yunnan_loss"]
+        mv_neg = eneg["model_values"]
+        roi_df = _roi_matrix(
+            mv_neg["premium_yuan_per_mwh"], mv_neg["ets_price_yuan_per_t"]
+        )
+        yn = roi_df[roi_df["省份"] == "云南"].iloc[0]
+        assert yn["相对ETS碳价经济性"] == "偏贵(高于碳价)"
+        assert (
+            round(float(yn["隐含减排成本_元tCO2"]), 2)
+            == mv_neg["implied_abatement_cost_yuan_per_t_rounded"]
+        )
+        assert (
+            int((roi_df["相对ETS碳价经济性"] == "偏贵(高于碳价)").sum())
+            == mv_neg["expensive_province_count"]
+        )
+        net_calc = round(
+            GRID_FACTORS["prov_yunnan_2022"].ef_tco2_per_mwh
+            * mv_neg["ets_price_yuan_per_t"]
+            - mv_neg["premium_yuan_per_mwh"],
+            4,
+        )
+        assert (
+            abs(net_calc - mv_neg["net_benefit_yuan_per_mwh"]) < 1e-9
+            and net_calc == eneg["value"]
+        )
 
 
 def _replace_or_insert_block(readme_text: str, full_block: str, anchor_h2: str) -> str:

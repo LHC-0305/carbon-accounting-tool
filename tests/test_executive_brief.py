@@ -1,4 +1,4 @@
-"""Unit test for v6.0 executive brief generator."""
+"""Unit tests for executive brief generator."""
 
 from __future__ import annotations
 

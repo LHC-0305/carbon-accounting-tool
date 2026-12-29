@@ -1,4 +1,4 @@
-"""Unit tests for v4.0 modules: 30-province grid ranking, PCF, and SBTi 1.5°C pathway."""
+"""Unit tests for 30-province grid ranking, product carbon footprint, and SBTi pathway."""
 
 from __future__ import annotations
 

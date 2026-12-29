@@ -1,4 +1,4 @@
-"""Unit tests for v2.0 carbon accounting modules: C99 Monte Carlo & MACC curve."""
+"""Unit tests for MACC curve and C99 Monte Carlo simulation."""
 
 from __future__ import annotations
 
