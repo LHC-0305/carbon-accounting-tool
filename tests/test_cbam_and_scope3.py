@@ -9,7 +9,7 @@ from src.cbam import compute_cbam_schedule
 from src.scope3 import compute_scope3_screening
 
 
-class TestCarbonV3(unittest.TestCase):
+class TestCBAMAndScope3(unittest.TestCase):
     def test_cbam_phase_in_monotonic_and_savings(self) -> None:
         df = compute_cbam_schedule(
             bau_emissions_tco2=15282.75,

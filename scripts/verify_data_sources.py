@@ -241,6 +241,7 @@ def repo_extra_checks(data: dict) -> None:
     e30 = by_id.get("grid_30_provinces_2022")
     if e30 is not None:
         import hashlib as _hashlib
+        import re as _re
         from src.ppa_roi import compute_green_power_roi_matrix as _roi_matrix
 
         m30 = e30["model_values"]
@@ -260,6 +261,22 @@ def repo_extra_checks(data: dict) -> None:
         assert (
             _hashlib.sha256(fpath.read_bytes()).hexdigest() == m30["src_factors_sha256"]
         ), "src/factors.py 哈希漂移"
+        _expected_sha = m30["src_factors_sha256"]
+        for _field in ("download_method", "evidence_note"):
+            for _hex in _re.findall(r"\b[0-9a-fA-F]{64}\b", e30.get(_field, "")):
+                assert _hex.lower() == _expected_sha, (
+                    f"{_field} 文本中的 SHA-256 {_hex} 与实际文件/mode_values {_expected_sha} 不一致"
+                )
+        _readme_text = (ROOT / "README.md").read_text(encoding="utf-8")
+        _readme_sha_checked = 0
+        for _line in _readme_text.splitlines():
+            if "src/factors.py" in _line and "SHA-256" in _line:
+                for _hex in _re.findall(r"\b[0-9a-fA-F]{64}\b", _line):
+                    _readme_sha_checked += 1
+                    assert _hex.lower() == _expected_sha, (
+                        f"README 文本中 src/factors.py 的 SHA-256 {_hex} 与实算 {_expected_sha} 不一致"
+                    )
+        assert _readme_sha_checked >= 1, "README 未找到可校验的 src/factors.py SHA-256 文本"
         eneg = by_id["negative_result_green_premium_yunnan_loss"]
         mv_neg = eneg["model_values"]
         roi_df = _roi_matrix(

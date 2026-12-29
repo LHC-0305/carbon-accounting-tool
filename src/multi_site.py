@@ -1,4 +1,4 @@
-"""Multi-facility corporate GHG consolidation using official provincial grid factors (v7.0)."""
+"""Multi-facility corporate GHG consolidation using official provincial grid factors."""
 
 from __future__ import annotations
 

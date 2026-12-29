@@ -19,7 +19,7 @@ from src.scenarios import compute_carbon_price_sensitivity, evaluate_scenarios
 from src.scope3 import compute_scope3_screening
 
 
-class TestCarbonV5(unittest.TestCase):
+class TestAnalyticalAndFullExcel(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.df = create_demo_enterprise_data()

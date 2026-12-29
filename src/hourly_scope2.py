@@ -1,4 +1,4 @@
-"""8760-hour dynamic grid carbon intensity & 24/7 CFE load-shifting estimator (v8.0).
+"""8760-hour dynamic grid carbon intensity & 24/7 CFE load-shifting estimator.
 
 NOTE: The diurnal/seasonal shape is synthetic (演示数据), calibrated EXACTLY so the
 annual mean equals the official MEE 2023 national electricity emission factor

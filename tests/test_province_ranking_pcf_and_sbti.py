@@ -8,7 +8,7 @@ from src.pcf import build_sbti_pathway, compute_product_carbon_footprint
 from src.portfolio import compare_30_provinces_grid
 
 
-class TestCarbonV4(unittest.TestCase):
+class TestProvinceRankingPCFAndSBTi(unittest.TestCase):
     def test_30_provinces_ranking_complete(self) -> None:
         df = compare_30_provinces_grid(14500.0, carbon_price_yuan_per_t=95.0)
         self.assertEqual(len(df), 30)

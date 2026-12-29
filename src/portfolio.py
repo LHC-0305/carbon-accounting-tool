@@ -1,4 +1,4 @@
-"""30-province Scope 2 electricity emission comparison using official MEE 2022 factors (v4.0)."""
+"""30-province Scope 2 electricity emission comparison using official MEE 2022 factors."""
 
 from __future__ import annotations
 

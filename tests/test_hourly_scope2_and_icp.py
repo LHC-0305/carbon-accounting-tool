@@ -10,7 +10,7 @@ from src.icp import run_icp_ebitda_stress
 from src.scenarios import evaluate_scenarios
 
 
-class TestCarbonV8(unittest.TestCase):
+class TestHourlyScope2AndICP(unittest.TestCase):
     def test_hourly_grid_exact_calibration_and_shift(self) -> None:
         hdf = generate_hourly_grid_intensity(annual_mean_ef=0.5306, year=2025)
         self.assertEqual(len(hdf), 8760)

@@ -1,4 +1,4 @@
-"""EU CBAM (Carbon Border Adjustment Mechanism) export tariff exposure estimator (v3.0).
+"""EU CBAM (Carbon Border Adjustment Mechanism) export tariff exposure estimator.
 
 NOTE: EU ETS price (EUR/tCO2) and FX rate (CNY/EUR) are explicitly labeled as
 示例参考假设参数. Phase-in percentages follow the published EU CBAM Regulation

@@ -1,4 +1,4 @@
-"""GHG Protocol / PCAF-inspired 5-tier Data Quality Rating (DQR) auditor (v7.0)."""
+"""GHG Protocol / PCAF-inspired 5-tier Data Quality Rating (DQR) auditor."""
 
 from __future__ import annotations
 

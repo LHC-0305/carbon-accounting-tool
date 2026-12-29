@@ -15,7 +15,7 @@ from src.scenarios import evaluate_scenarios
 from src.scope3 import compute_scope3_screening
 
 
-class TestCarbonV6(unittest.TestCase):
+class TestExecutiveBrief(unittest.TestCase):
     def test_executive_brief_contains_all_sections(self) -> None:
         df = create_demo_enterprise_data()
         res = compute_carbon_accounting(df, grid_factor_key="national_2023")

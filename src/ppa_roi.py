@@ -1,4 +1,4 @@
-"""Provincial green-power / GEC procurement implied abatement cost matrix (v7.0)."""
+"""Provincial green-power / GEC procurement implied abatement cost matrix."""
 
 from __future__ import annotations
 

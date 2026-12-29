@@ -1,4 +1,4 @@
-"""Product Carbon Footprint (PCF) & 2025–2035 SBTi-style decarbonization pathway (v4.0)."""
+"""Product Carbon Footprint (PCF) & 2025–2035 SBTi-style decarbonization pathway."""
 
 from __future__ import annotations
 

@@ -11,7 +11,7 @@ from src.optimizer import compute_capex_frontier, solve_capex_knapsack
 from src.ppa_roi import compute_green_power_roi_matrix
 
 
-class TestCarbonV7(unittest.TestCase):
+class TestMultiSiteCapexPPAAndDQR(unittest.TestCase):
     def test_multi_site_reconciles_and_equity_less(self) -> None:
         facs = create_demo_group_facilities()
         df_op, s_op = consolidate_multi_site(facs, method="operational_control")

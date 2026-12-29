@@ -1,4 +1,4 @@
-"""Exact 0-1 Knapsack CAPEX-constrained decarbonization portfolio optimizer (v7.0)."""
+"""Exact 0-1 Knapsack CAPEX-constrained decarbonization portfolio optimizer."""
 
 from __future__ import annotations
 

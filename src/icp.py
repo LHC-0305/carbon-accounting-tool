@@ -1,4 +1,4 @@
-"""Internal Carbon Pricing (ICP) EBITDA & gross-margin stress tester (v8.0)."""
+"""Internal Carbon Pricing (ICP) EBITDA & gross-margin stress tester."""
 
 from __future__ import annotations
 

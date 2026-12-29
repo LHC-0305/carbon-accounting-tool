@@ -9,7 +9,7 @@ from src.macc import build_macc_table
 from src.native_carbon import is_native_carbon_available, run_carbon_monte_carlo
 
 
-class TestCarbonV2(unittest.TestCase):
+class TestMACCAndMonteCarlo(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.df = create_demo_enterprise_data()

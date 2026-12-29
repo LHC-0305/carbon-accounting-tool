@@ -1,4 +1,4 @@
-"""Exact IPCC Tier 2 analytical error propagation & variance-contribution analysis (v5.0).
+"""Exact IPCC Tier 2 analytical error propagation & variance-contribution analysis.
 
 For E = sum_i (AD_i * EF_i) with independent relative standard uncertainties
 sigma_ad_i and sigma_ef_i:

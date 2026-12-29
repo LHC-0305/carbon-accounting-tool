@@ -1,4 +1,4 @@
-"""Scope 3 value-chain screening module (GHG Protocol screening, v3.0).
+"""Scope 3 value-chain screening module (GHG Protocol screening).
 
 NOTE: All activity amounts and screening emission factors below are explicitly
 labeled as 示例估算参数 (for corporate footprint demonstration; replace with

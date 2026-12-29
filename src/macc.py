@@ -1,4 +1,4 @@
-"""Marginal Abatement Cost Curve (MACC) analyzer for industrial decarbonization (v2.0).
+"""Marginal Abatement Cost Curve (MACC) analyzer for industrial decarbonization.
 
 NOTE: Abatement unit costs (元/tCO₂) are explicitly labeled as 示例工程估算参数
 based on typical Chinese industrial retrofit benchmarks; replace with site-specific
