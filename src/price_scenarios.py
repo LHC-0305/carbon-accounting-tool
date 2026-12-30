@@ -8,6 +8,8 @@ CCER offset calculations enforce the statutory 5% cap of verified emissions.
 
 from __future__ import annotations
 
+import re
+
 # Statutory CCER offset cap ratio (不超过清缴碳排放配额的 5%)
 CCER_OFFSET_LIMIT_RATIO = 0.05
 
@@ -75,7 +77,8 @@ OFFICIAL_PRICE_SCENARIOS = {'cea_close_2024_12_31': {'value': 97.49,
                              'source_tier': 'L1',
                              'derived': '成交额/成交量',
                              'url': 'https://www.mee.gov.cn/ywgz/ydqhbh/wsqtkz/202609/W020260920730894576289.pdf',
-                             'scope': '2025-07-16 至 2026-08-31 累计 9 场单向竞价推算均价（1,970.53 万元 ÷ 33.80 万吨）'},
+                             'scope': '2025-07-16 至 2026-08-31 累计 9 场单向竞价推算均价（1,970.53 万元 ÷ 33.80 '
+                                      '万吨）'},
  'cea_vwap_2024': {'value': 96.02,
                    'unit': '元/吨',
                    'date_or_period': '2024-01-01 至 2024-12-31',
@@ -138,9 +141,10 @@ OFFICIAL_PRICE_SCENARIOS = {'cea_close_2024_12_31': {'value': 97.49,
                             'date_or_period': '2026-12-25',
                             'price_kind': '挂牌均价',
                             'source_tier': 'L1',
-                            'derived': '成交额/成交量',
+                            'derived': '',
                             'url': 'https://www.ccer.com.cn/wcm/ccer/html/2502lshq/20261225/171901598.shtml',
-                            'scope': '2026-12-25 单日挂牌均价（183,328 吨；另推算大宗 89.19、全市场推算 88.95 分开列于子字段）'},
+                            'scope': '2026-12-25 单日挂牌均价（183,328 吨；另推算大宗 89.19、全市场推算 88.95 '
+                                     '分开列于子字段）'},
  'gdea_snapshot_2026_12_15': {'value': 47.88,
                               'unit': '元/吨',
                               'date_or_period': '2026-12-15',
@@ -200,7 +204,7 @@ SENSITIVITY_BANDS = {'cea_2024_close_band': {'low': 69.0,
  'b4p_fu_2025_11_cea': {'band_values': {'low': 47.59, 'mid': 51.51, 'high': 55.42},
                         'unit': '元/吨',
                         'date_or_period': '2025-11（预期指数月）',
-                        'source_tier': 'L1',
+                        'source_tier': 'L2',
                         'kind': '复旦预期指数（非成交价）',
                         'url': 'https://rcsd.fudan.edu.cn/fdtjzs/zscx/a2026nfdtjzs.htm'},
  'b4p_fu_2026_07_11_cea': {'band_values': {'m2026_07': 81.42,
@@ -210,7 +214,7 @@ SENSITIVITY_BANDS = {'cea_2024_close_band': {'low': 69.0,
                                            'm2026_11': 95.66},
                            'unit': '元/吨',
                            'date_or_period': '2026-07 至 2026-11',
-                           'source_tier': 'L1',
+                           'source_tier': 'L2',
                            'kind': '复旦预期指数（非成交价）',
                            'url': 'https://rcsd.fudan.edu.cn/fdtjzs/zscx/a2026nfdtjzs.htm'},
  'b4p_fu_cea202612_track': {'band_values': {'rep2026_07': 87.59,
@@ -220,33 +224,27 @@ SENSITIVITY_BANDS = {'cea_2024_close_band': {'low': 69.0,
                                             'rep2026_11': 95.0},
                             'unit': '元/吨',
                             'date_or_period': '2026-07 至 2026-11（追踪 2026-12 交割）',
-                            'source_tier': 'L1',
+                            'source_tier': 'L2',
                             'kind': '复旦预期指数（非成交价）',
                             'url': 'https://rcsd.fudan.edu.cn/fdtjzs/zscx/a2026nfdtjzs.htm'},
  'b4p_fu_2026_12_cea': {'band_values': {'low': 85.72, 'mid': 90.62, 'high': 95.53},
                         'unit': '元/吨',
                         'date_or_period': '2026-11-29 发布（2026 年 12 月预期）',
-                        'source_tier': 'L1',
+                        'source_tier': 'L2',
                         'kind': '复旦预期指数（非成交价）',
                         'url': 'https://rcsd.fudan.edu.cn/fdtjzs/zscx/a2026nfdtjzs.htm'},
  'b4p_fu_2026_08_ccer': {'band_values': {'low': 87.33, 'mid': 91.67, 'high': 96.0},
                          'unit': '元/吨',
                          'date_or_period': '2026-08（预期指数月）',
-                         'source_tier': 'L1',
+                         'source_tier': 'L2',
                          'kind': '复旦预期指数（非成交价）',
                          'url': 'https://rcsd.fudan.edu.cn/fdtjzs/zscx/a2026nfdtjzs.htm'},
  'b4p_fu_2026_11_ccer': {'band_values': {'low': 92.19, 'mid': 94.97, 'high': 97.75},
                          'unit': '元/吨',
                          'date_or_period': '2026-11（预期指数月）',
-                         'source_tier': 'L1',
+                         'source_tier': 'L2',
                          'kind': '复旦预期指数（非成交价）',
-                         'url': 'https://rcsd.fudan.edu.cn/fdtjzs/zscx/a2026nfdtjzs.htm'},
- 'b4p_fu_ccer_dec_ref_band': {'band_values': {'low': 81.9, 'mid': 87.34, 'high': 92.78},
-                              'unit': '元/吨',
-                              'date_or_period': '2026-11-29 发布（2026 年 12 月 CCER 预期）',
-                              'source_tier': 'L1',
-                              'kind': '复旦 CCER 预期指数（非成交价）',
-                              'url': 'https://rcsd.fudan.edu.cn/fdtjzs/zscx/a2026nfdtjzs.htm'}}
+                         'url': 'https://rcsd.fudan.edu.cn/fdtjzs/zscx/a2026nfdtjzs.htm'}}
 
 # GEC prices by production-vintage year (old certificates isolated from new-project revenue)
 GEC_BY_VINTAGE = {'gec_2025_annual_vintage_2023': {'value': 0.72,
@@ -486,40 +484,69 @@ def max_ccer_offset_tco2(verified_emissions_tco2: float) -> float:
     return float(verified_emissions_tco2) * CCER_OFFSET_LIMIT_RATIO
 
 
-def ccer_offset_cost_yuan(verified_emissions_tco2: float, requested_ccer_t: float, ccer_price_yuan_per_t: float, scenario_key: str = "ccer_vwap_2025") -> dict:
+def ccer_offset_cost_yuan(
+    verified_emissions_tco2: float,
+    requested_ccer_t: float,
+    ccer_price_yuan_per_t: float | None = None,
+    scenario_key: str | None = None,
+) -> dict:
     """Compute CCER offset volume & cost with hard 5% cap enforcement.
 
-    Uses an explicit dated CCER scenario from OFFICIAL_PRICE_SCENARIOS by default;
-    never falls back to an undated carbon price constant.
+    Price priority: an explicit non-None ``ccer_price_yuan_per_t`` overrides the scenario
+    price; when omitted/None, the dated scenario ``scenario_key`` (default ``ccer_vwap_2025``)
+    supplies both unit price and period metadata. The statutory 5% cap is always enforced.
     """
     cap = max_ccer_offset_tco2(verified_emissions_tco2)
     if requested_ccer_t < 0 or requested_ccer_t > cap + 1e-9:
         raise ValueError(f"requested_ccer_t={requested_ccer_t} exceeds statutory 5% cap={cap}")
-    scen = get_price_scenario(scenario_key)
-    if scen["unit"].find("吨") < 0:
-        raise ValueError(f"scenario {scenario_key} is not a tCO2 price")
+    if ccer_price_yuan_per_t is not None:
+        if isinstance(ccer_price_yuan_per_t, bool) or not (0 <= float(ccer_price_yuan_per_t) < float("inf")):
+            raise ValueError(f"Invalid explicit ccer_price_yuan_per_t: {ccer_price_yuan_per_t!r}")
+        unit_price = float(ccer_price_yuan_per_t)
+        if scenario_key is not None:
+            scen = get_price_scenario(scenario_key)
+            date_str = scen["date_or_period"]
+        else:
+            date_str = "调用方显式指定单价（无外部情景绑定）"
+        eff_key = scenario_key
+        price_source = "explicit_argument"
+    else:
+        scen = get_price_scenario(scenario_key or "ccer_vwap_2025")
+        if scen["unit"].find("吨") < 0:
+            raise ValueError(f"scenario {scenario_key} is not a tCO2 price")
+        unit_price = float(scen["value"])
+        date_str = scen["date_or_period"]
+        eff_key = scenario_key or "ccer_vwap_2025"
+        price_source = "dated_scenario"
     used_ccer = min(float(requested_ccer_t), cap)
     return {
-        "scenario_key": scenario_key,
-        "date_or_period": scen["date_or_period"],
+        "scenario_key": eff_key,
+        "price_source": price_source,
+        "date_or_period": date_str,
         "cap_ratio": CCER_OFFSET_LIMIT_RATIO,
         "max_offset_tco2": cap,
         "used_ccer_t": used_ccer,
-        "unit_price_yuan_per_t": scen["value"],
-        "offset_cost_yuan": used_ccer * scen["value"],
+        "unit_price_yuan_per_t": unit_price,
+        "offset_cost_yuan": used_ccer * unit_price,
     }
 
 
 def gec_price_for_new_project(month: str, energy_vintage_year: int) -> dict:
-    """Return GEC monthly price for a NEW project only when energy vintage matches current year.
+    """Return GEC monthly (YYYY-MM) or annual (YYYY) price for a NEW project with matching vintage.
 
-    Old vintage certificates (energy_vintage_year != target year of the month) are rejected
-    for new-project revenue estimation to prevent cross-year discount leakage.
+    Old vintage certificates (energy_vintage_year != target year of the month/year) are
+    rejected for new-project revenue estimation to prevent cross-year discount leakage.
     """
-    m_year = int(month[:4])
+    s_month = str(month).strip()
+    if not re.fullmatch(r"\d{4}(-\d{2})?", s_month):
+        raise ValueError(f"month 格式须为 YYYY 或 YYYY-MM，实际 {month!r}")
+    m_year = int(s_month[:4])
     if int(energy_vintage_year) != m_year:
         raise ValueError(f"旧证（{energy_vintage_year} 年电量）不得用于 {m_year} 年新建项目绿证收益估算")
-    key = f"gec_{month.replace('-', '_')}_vintage_{energy_vintage_year}"
+    if "-" not in s_month:
+        key = f"gec_{m_year}_annual_vintage_{energy_vintage_year}"
+    else:
+        key = f"gec_{s_month.replace('-', '_')}_vintage_{energy_vintage_year}"
     if key not in GEC_BY_VINTAGE:
-        raise KeyError(f"No verified GEC scenario for {month} vintage {energy_vintage_year}")
+        raise KeyError(f"No verified GEC scenario for {s_month} vintage {energy_vintage_year}")
     return {"key": key, **GEC_BY_VINTAGE[key]}

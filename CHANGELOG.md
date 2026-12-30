@@ -1,5 +1,13 @@
 # 排放因子口径变更记录（CHANGELOG）
 
+
+## 2026-12-30
+
+- 碳价/CCER/绿证带日期情景库（`src/price_scenarios.py` 与 `docs/data_sources.json`）入仓并统一标 `used_in_model=false`：全国 CEA 2025 年均价 96.02 元/吨等核心情景、`ccer_vwap_2025=69.27` 等 CCER 情景、2026-12-25 CCER 官方挂牌均价 88.59 元/吨（官方直接值，非推算）、复旦碳价指数参考带（`source_tier=L2` 研究与模型解耦，12-25 参考带仅留痕模型值不覆盖官方挂牌均价）及绿证月度/年度价格表入库并受 `verify_data_sources.py` 快照锁定；CCER 抵销成本函数支持显式单价优先与情景键解析，5% 抵销比例上限超限抛 `ValueError`，绿证函数支持跨年旧证拦截。
+- 明确 CEA 2025 后价格预测衍生四值（89.11 / 88.19 / 90.37 / 91.29 元/吨）书面降级留痕：标 `待核验` 且 `used_in_model=false`，不进入 `OFFICIAL_PRICE_SCENARIOS`（详见 README「CEA 四值降级留痕说明」固定段）。
+- `combine_cfp_with_transmission` 碳足迹叠加边界守卫：仅对 `used_in_model=true` 且口径匹配的电网因子开放组合，历史 2022 全国因子 `national_2022`（0.5366 tCO₂/MWh）归入 `GRID_FACTORS_2022_HISTORICAL` 历史对照字典与 `grid_2022_historical`（`used_in_model=false`），不进入默认 `GRID_FACTORS` 默认对比与绿电 ROI 计算；默认电网口径仍为 2023 全国 `national_2023`（0.5306 tCO₂/MWh）。
+- 清理 `examples/outputs/` 下无代码与 README 引用的 v5/v6 孤儿残留 Excel 文件（正式报表输出保持 `examples/outputs/carbon_accounting_report.xlsx`），补充价格情景边界守卫单元测试，测试套件共 28 项单元测试。
+
 ## 电力与燃料数据口径升级（2022 电力 → 2023 电力；2011/旧演示燃料 → 2025 年版指南已核基准）
 
 ### 1. 电力碳排放因子升级（公告 2025 年第 47 号 + 公告 2025 年第 19 号）

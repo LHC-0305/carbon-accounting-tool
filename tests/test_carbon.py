@@ -162,3 +162,29 @@ class TestCarbonAccounting(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class TestPriceScenarios(unittest.TestCase):
+    def test_official_scenarios_and_88_59_derivation_flag(self):
+        from src.price_scenarios import OFFICIAL_PRICE_SCENARIOS, get_price_scenario, list_official_scenarios
+        self.assertTrue(len(list_official_scenarios()) >= 17)
+        self.assertEqual(get_price_scenario("cea_vwap_2025")["value"], 62.36)
+        self.assertEqual(OFFICIAL_PRICE_SCENARIOS["ccer_listed_2026_12_25"]["derived"], "")
+        with self.assertRaises(KeyError):
+            get_price_scenario("nonexistent_key")
+
+    def test_ccer_cap_and_price_source_priority(self):
+        from src.price_scenarios import ccer_offset_cost_yuan
+        c_explicit = ccer_offset_cost_yuan(10000.0, 500.0, 71.25)
+        self.assertAlmostEqual(c_explicit["offset_cost_yuan"], 500.0 * 71.25)
+        self.assertEqual(c_explicit["price_source"], "explicit_argument")
+        c_scen = ccer_offset_cost_yuan(10000.0, 500.0, None, scenario_key="cea_vwap_2025")
+        self.assertAlmostEqual(c_scen["unit_price_yuan_per_t"], 62.36)
+        with self.assertRaises(ValueError):
+            ccer_offset_cost_yuan(10000.0, 500.01, 70.76)
+
+    def test_gec_new_project_vintage_and_annual_lookup(self):
+        from src.price_scenarios import gec_price_for_new_project
+        self.assertEqual(gec_price_for_new_project("2025", 2025)["value"], 5.57)
+        self.assertEqual(gec_price_for_new_project("2026-10", 2026)["value"], 5.92)
+        with self.assertRaises(ValueError):
+            gec_price_for_new_project("2026-10", 2024)
