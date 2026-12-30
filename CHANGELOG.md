@@ -56,3 +56,8 @@
 ## 工程核验约定
 
 - `scripts/verify_data_sources.py` 对全部 11 项默认燃料 NCV/CC/OF/EF、6 项油气四位小数基准值、30 省 2023 值、`src/factors.py` 文件 SHA-256 与 README/manifest 文本哈希、手算公式及云南负结果做强制对账；修改 `src/factors.py` 后必须重算 SHA-256 更新 manifest 并执行 `--update-readme`。
+
+## 2026-12-30 工程命名与边界守卫更新
+
+- Excel 完整导出函数去迭代版本化命名统一为 `build_full_excel_bytes`，界面与 CLI 标题及下载文件名统一为无版本流水标识。
+- 煤油 NCV 两说对应实物因子修正为 3.0953 / 3.2160 tCO2/t；来源表全部条目强制非空 `boundary` 守卫。

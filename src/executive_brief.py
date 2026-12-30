@@ -1,4 +1,4 @@
-"""1-page executive decarbonization briefing generator integrating all v1–v6 modules."""
+"""1-page executive decarbonization briefing generator integrating all analytical modules."""
 
 from __future__ import annotations
 

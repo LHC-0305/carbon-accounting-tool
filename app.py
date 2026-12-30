@@ -1,4 +1,4 @@
-"""Streamlit interactive dashboard for enterprise carbon accounting (v6.0 — all 8 tabs wired)."""
+"""Streamlit interactive dashboard for enterprise carbon accounting (all analytical tabs wired)."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from src.calculator import (
 )
 from src.cbam import compute_cbam_schedule
 from src.executive_brief import build_executive_brief
-from src.exporter import build_full_v5_excel_bytes
+from src.exporter import build_full_excel_bytes
 from src.factors import DEFAULT_GRID_FACTOR_KEY, GRID_FACTORS, factors_to_dataframe
 from src.macc import build_macc_table
 from src.pcf import build_sbti_pathway, compute_product_carbon_footprint
@@ -27,8 +27,8 @@ from src.scenarios import (
 )
 from src.scope3 import compute_scope3_screening
 
-st.set_page_config(page_title="企业碳排放核算工具 v6.0", page_icon="🌿", layout="wide")
-st.title("🌿 企业碳排放核算与脱碳战略平台 v6.0")
+st.set_page_config(page_title="企业碳排放核算工具", page_icon="🌿", layout="wide")
+st.title("🌿 企业碳排放核算与脱碳战略平台")
 st.caption("数据声明：内置企业能耗、MACC/CBAM/Scope 3 参数为**演示数据/示例估算**；电力/热力/燃料排放因子均为公开权威值（来源与年份见因子库）。")
 
 with st.sidebar:
@@ -115,9 +115,9 @@ with t7:
 
 with t8:
     brief_md = build_executive_brief(res, an_sum, contrib_df, macc_df, cbam_df, s3_sum, pcf, prov_df, pw_df)
-    xls_bytes = build_full_v5_excel_bytes(res, sc_df, sens_df, macc_df, cbam_df, s3_df, prov_df, pw_df, contrib_df)
+    xls_bytes = build_full_excel_bytes(res, sc_df, sens_df, macc_df, cbam_df, s3_df, prov_df, pw_df, contrib_df)
     d1, d2, d3 = st.columns(3)
-    d1.download_button("下载 12 工作表高管版 Excel", data=xls_bytes, file_name="carbon_accounting_v6_full.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    d1.download_button("下载 12 工作表高管版 Excel", data=xls_bytes, file_name="carbon_accounting_full.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     d2.download_button("下载一页高管简报 (Markdown)", data=brief_md.encode("utf-8"), file_name="executive_brief.md", mime="text/markdown")
     d3.download_button("下载排放因子来源库 (CSV)", data=factors_to_dataframe().to_csv(index=False).encode("utf-8-sig"), file_name="emission_factors_registry.csv", mime="text/csv")
     st.markdown(brief_md)

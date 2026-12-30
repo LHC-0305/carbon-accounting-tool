@@ -10,7 +10,7 @@ import openpyxl
 from src.analytical import compute_analytical_uncertainty
 from src.calculator import compute_carbon_accounting, create_demo_enterprise_data
 from src.cbam import compute_cbam_schedule
-from src.exporter import build_full_v5_excel_bytes
+from src.exporter import build_full_excel_bytes
 from src.macc import build_macc_table
 from src.native_carbon import run_carbon_monte_carlo
 from src.pcf import build_sbti_pathway
@@ -45,7 +45,7 @@ class TestAnalyticalAndFullExcel(unittest.TestCase):
         pw = build_sbti_pathway(self.res.kpis["total_emissions_tco2"])
         _, contrib = compute_analytical_uncertainty(self.res.breakdown_df)
 
-        xls = build_full_v5_excel_bytes(self.res, sc, sens, macc, cbam, s3_df, prov, pw, contrib)
+        xls = build_full_excel_bytes(self.res, sc, sens, macc, cbam, s3_df, prov, pw, contrib)
         wb = openpyxl.load_workbook(io.BytesIO(xls))
         self.assertEqual(len(wb.sheetnames), 12)
         for name in ("核算总览KPI", "MACC边际减排成本", "CBAM碳关税2026-2034", "30省电网因子排名", "SBTi脱碳路径2025-2035", "不确定性方差贡献"):

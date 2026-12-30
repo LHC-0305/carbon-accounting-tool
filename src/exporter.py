@@ -116,7 +116,7 @@ def build_markdown_report(
     return "\n".join(lines) + "\n"
 
 
-def build_full_v5_excel_bytes(
+def build_full_excel_bytes(
     result: AccountingResult,
     scenario_df: pd.DataFrame,
     price_sens_df: pd.DataFrame,
@@ -127,7 +127,7 @@ def build_full_v5_excel_bytes(
     pathway_df: pd.DataFrame,
     uncertainty_df: pd.DataFrame,
 ) -> bytes:
-    """Build the complete styled 12-sheet executive Excel workbook (v5.0)."""
+    """Build the complete styled 12-sheet executive Excel workbook."""
     kpi_rows = [
         {"指标": "总碳排放量 (tCO₂)", "数值": result.kpis["total_emissions_tco2"]},
         {"指标": "Scope 1 直接排放 (tCO₂)", "数值": result.kpis["scope1_tco2"]},

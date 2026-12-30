@@ -61,7 +61,7 @@ class TestCarbonAccounting(unittest.TestCase):
     def test_excel_sheet_counts_reconcile(self) -> None:
         from src.analytical import compute_analytical_uncertainty
         from src.cbam import compute_cbam_schedule
-        from src.exporter import build_full_v5_excel_bytes
+        from src.exporter import build_full_excel_bytes
         from src.macc import build_macc_table
         from src.pcf import build_sbti_pathway
         from src.portfolio import compare_30_provinces_grid
@@ -84,7 +84,7 @@ class TestCarbonAccounting(unittest.TestCase):
         pw = build_sbti_pathway(res.kpis["total_emissions_tco2"])
         _, contrib = compute_analytical_uncertainty(res.breakdown_df)
         wb_full = openpyxl.load_workbook(
-            io.BytesIO(build_full_v5_excel_bytes(res, sc, sens, macc, cbam, s3_df, prov, pw, contrib))
+            io.BytesIO(build_full_excel_bytes(res, sc, sens, macc, cbam, s3_df, prov, pw, contrib))
         )
         self.assertEqual(len(wb_full.sheetnames), 12)
 
